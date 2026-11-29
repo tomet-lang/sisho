@@ -10,7 +10,8 @@ use ratatui::{
 };
 use sisho_tui::{
     FooterBar, HeaderBar, HelpRow, HelpSection, KeyHint, ModalFrame, ShellLayout, StatusKind,
-    StatusLine, TabItem, Theme, centered_rect, draw_help_modal,
+    StatusLine, SwitcherItem, SwitcherState, TabItem, Theme, centered_rect, draw_help_modal,
+    draw_switcher_modal,
 };
 
 fn render_with(width: u16, height: u16, draw_fn: impl FnOnce(&mut ratatui::Frame)) -> Buffer {
@@ -150,6 +151,52 @@ fn header_bar_renders_cleanly_with_zero_tabs_and_no_context() {
 }
 
 #[test]
+fn header_bar_scrolls_tabs_horizontally_to_keep_active_tab_visible() {
+    let theme = Theme::sisho();
+    let labels = ["Overview", "Checks", "Health", "Links", "Extensions", "Settings"];
+
+    let render_active = |active_idx: usize| {
+        let buffer = render_with(60, 3, |frame| {
+            let tabs = labels.iter().enumerate().map(|(i, label)| {
+                let key = match i {
+                    0 => "1",
+                    1 => "2",
+                    2 => "3",
+                    3 => "4",
+                    4 => "5",
+                    _ => "6",
+                };
+                TabItem::new(key, *label, i == active_idx)
+            });
+            HeaderBar::new("sisho-board")
+                .context("Project Status")
+                .tabs(tabs)
+                .render(frame, frame.area(), &theme);
+        });
+        row_text(&buffer, 1)
+    };
+
+    // Active tab at start: right overflow indicator only.
+    let start_row = render_active(0);
+    assert!(start_row.contains("[1] Overview"), "{start_row}");
+    assert!(!start_row.contains('◀'), "{start_row}");
+    assert!(start_row.contains('▶'), "{start_row}");
+
+    // Active tab in middle: both overflow indicators and active tab visible.
+    let mid_row = render_active(3);
+    assert!(mid_row.contains("[4] Links"), "{mid_row}");
+    assert!(mid_row.contains('◀'), "{mid_row}");
+    assert!(mid_row.contains('▶'), "{mid_row}");
+
+    // Active tab at end: left overflow indicator only.
+    let end_row = render_active(5);
+    assert!(end_row.contains("[6] Settings"), "{end_row}");
+    assert!(!end_row.contains("[1] Overview"), "{end_row}");
+    assert!(end_row.contains('◀'), "{end_row}");
+    assert!(!end_row.contains('▶'), "{end_row}");
+}
+
+#[test]
 fn footer_bar_renders_structured_hints_and_status_variants() {
     let theme = Theme::sisho();
 
@@ -278,4 +325,102 @@ fn draw_help_modal_renders_sections_rows_and_footer_hint() {
     assert!(rendered.contains("Actions"));
     assert!(rendered.contains("Quit application"));
     assert!(rendered.contains("Press [?] or [Esc] to close."));
+}
+
+#[test]
+fn switcher_state_skips_current_on_open_and_rejects_current_target() {
+    let items = [
+        SwitcherItem::new("desk").is_current(true),
+        SwitcherItem::new("board"),
+        SwitcherItem::new("history"),
+    ];
+
+    let mut state = SwitcherState::default();
+    state.open(&items);
+    assert!(state.is_open);
+    assert_eq!(state.selected, 1);
+    assert_eq!(state.selected_target(&items), Some("board"));
+
+    state.move_up(items.len());
+    assert_eq!(state.selected, 0);
+    assert_eq!(state.selected_target(&items), None);
+
+    state.move_down(items.len());
+    state.move_down(items.len());
+    state.move_down(items.len());
+    assert_eq!(state.selected, 2);
+    assert_eq!(state.selected_target(&items), Some("history"));
+
+    state.selected = 99;
+    assert_eq!(state.selected_target(&items), None);
+    state.clamp(items.len());
+    assert_eq!(state.selected, 2);
+
+    state.close();
+    assert!(!state.is_open);
+}
+
+#[test]
+fn draw_switcher_modal_renders_items_and_current_badge() {
+    let theme = Theme::sisho();
+    let items = [
+        SwitcherItem::new("desk")
+            .version("0.1.0")
+            .about("Workspace overview")
+            .is_current(true),
+        SwitcherItem::new("board")
+            .version("0.2.0")
+            .about("Project status dashboard"),
+    ];
+
+    let mut state = SwitcherState::default();
+    state.open(&items);
+
+    let buffer = render_with(80, 20, |frame| {
+        draw_switcher_modal(frame, frame.area(), &items, &state, &theme);
+    });
+
+    let rendered = buffer_text(&buffer);
+    assert!(rendered.contains(" Switch Tool "));
+    assert!(rendered.contains("  desk v0.1.0 [current]"));
+    assert!(rendered.contains("  Workspace overview"));
+    assert!(rendered.contains("> board v0.2.0"));
+    assert!(rendered.contains("  Project status dashboard"));
+
+    // Current item word is muted.
+    let desk_row = (0..buffer.area().height)
+        .find(|&y| row_text(&buffer, y).contains("desk v0.1.0 [current]"))
+        .expect("desk row");
+    let desk_x = row_text(&buffer, desk_row)
+        .find("desk")
+        .expect("desk column") as u16;
+    assert_eq!(buffer[(desk_x, desk_row)].fg, theme.muted);
+}
+
+#[test]
+fn draw_switcher_modal_scrolls_to_keep_selected_item_and_about_visible_in_short_viewport() {
+    let theme = Theme::sisho();
+    let items = [
+        SwitcherItem::new("desk")
+            .about("First tool description")
+            .is_current(true),
+        SwitcherItem::new("board").about("Second tool description"),
+        SwitcherItem::new("history").about("Third tool description"),
+        SwitcherItem::new("notes").about("Fourth tool description"),
+    ];
+
+    let state = SwitcherState {
+        is_open: true,
+        selected: 3,
+    };
+
+    // Height 9 with 68% modal height yields a 6-row modal (4 inner rows: enough for 2 items).
+    let buffer = render_with(70, 9, |frame| {
+        draw_switcher_modal(frame, frame.area(), &items, &state, &theme);
+    });
+
+    let rendered = buffer_text(&buffer);
+    assert!(rendered.contains("> notes"));
+    assert!(rendered.contains("  Fourth tool description"));
+    assert!(!rendered.contains("First tool description"));
 }
