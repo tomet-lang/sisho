@@ -12,6 +12,7 @@ This crate provides definitions and utilities for extension developers:
 - `dirs`: Standard configuration and data directory resolution (`SISHO_CONFIG_DIR`, `SISHO_DATA_DIR`).
 - `info`: Metadata disclosure protocol (`--sisho-extension-info`).
 - `jobserver`: GNU Jobserver coordination via \[`jobserver_gate`\].
+- `switcher`: Tool-switcher handoff protocol (`SISHO_SWITCH_TARGETS`, `SISHO_SWITCH_OUT`).
 
 ==[Module dirs]
 
@@ -91,3 +92,65 @@ Current schema version for extension metadata.
 ====[const EXTENSION_INFO_FLAG]
 
 The standard CLI flag that requests extension metadata.
+
+==[Module switcher]
+
+Tool-switcher handoff protocol for `sisho` extensions.
+
+When a TUI extension supports switching to another `sisho` tool without
+leaving the terminal session cleanly uncoordinated, `sisho` passes the
+available targets in \[`SWITCH_TARGETS_ENV`\] and a temporary output file path
+in \[`SWITCH_OUT_ENV`\]. The extension reads \[`read_switch_context`\], lets the
+user pick a target, writes the chosen word with \[`write_switch_choice`\], and
+exits; `sisho` then reads \[`read_switch_choice`\] and launches the new tool.
+
+===[Structs]
+
+====[struct SwitchTarget]
+
+A single switchable tool entry in a \[`SwitchManifest`\].
+
+====[struct SwitchManifest]
+
+Manifest of tools available to switch to from the current tool.
+
+====[struct SwitchContext]
+
+Resolved switcher context from the process environment.
+
+===[Functions]
+
+====[fn read_switch_context]
+
+Read the switcher context from \[`SWITCH_TARGETS_ENV`\] and \[`SWITCH_OUT_ENV`\].
+
+Returns `None` if either variable is missing or empty, if the manifest JSON
+is invalid, or if there are no targets differing from `current`.
+
+====[fn read_switch_context_with]
+
+Read the switcher context using a custom environment lookup function.
+
+====[fn encode_manifest]
+
+Serialize a \[`SwitchManifest`\] to a compact JSON string.
+
+====[fn write_switch_choice]
+
+Write the selected tool `word` (trimmed, non-empty) to `out_path`.
+
+====[fn read_switch_choice]
+
+Read and trim the selected tool word from `out_path`.
+
+Returns `None` if the file cannot be read or contains only whitespace.
+
+===[Constants]
+
+====[const SWITCH_TARGETS_ENV]
+
+Environment variable containing the JSON-encoded \[`SwitchManifest`\].
+
+====[const SWITCH_OUT_ENV]
+
+Environment variable containing the path where the chosen tool word should be written.

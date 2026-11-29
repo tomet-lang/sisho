@@ -1138,11 +1138,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795921432,
-        "narHash": "sha256-tmWYJwVSCtlwzK0mif3TiY931riXBtRTdApl3oka424=",
+        "lastModified": 1795929632,
+        "narHash": "sha256-t38BYM3apsa3cl+sTrVWTaNko6W8ltcnoNNDADx2J14=",
         "owner": "tomet-lang",
         "repo": "sisho-desk",
-        "rev": "5cec039c4f1b97b15be79827f1b56cdca6835d4d",
+        "rev": "999e5978c7b83029d11dcd8bfa612b25e5929c1f",
         "type": "github"
       },
       "original": {
@@ -1164,11 +1164,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795922896,
-        "narHash": "sha256-woC+2sjV3x5assy6FZVlX90maFMB8EqAldEsqZVwe3Y=",
+        "lastModified": 1795929687,
+        "narHash": "sha256-wts5yDIidnmxHAfzfWDq4K9k/rFKyqWG+vqAKFsOfGE=",
         "owner": "tomet-lang",
         "repo": "sisho-history",
-        "rev": "784f823baa7c12c450c1f1d80694ce90f714aefc",
+        "rev": "504c936e872297fd429d9fe8a218a2618a222ada",
         "type": "github"
       },
       "original": {

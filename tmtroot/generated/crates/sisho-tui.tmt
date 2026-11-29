@@ -13,7 +13,8 @@ interfaces without coupling to any application state or event loop:
 - `shell`: \[`ShellLayout`\] standard header/body/footer vertical split.
 - `header`: \[`HeaderBar`\] and \[`TabItem`\] top bar with optional context and badges.
 - `footer`: \[`FooterBar`\], \[`KeyHint`\], \[`StatusLine`\], and \[`StatusKind`\] two-line footer.
-- `modal`: \[`centered_rect`\], \[`ModalFrame`\], \[`HelpSection`\], \[`HelpRow`\], and \[`draw_help_modal`\].
+- `modal`: \[`centered_rect`\], \[`centered_rect_exact`\], \[`ModalFrame`\], \[`ConfirmModal`\], \[`wrap_key_hints`\], \[`HelpSection`\], \[`HelpRow`\], and \[`draw_help_modal`\].
+- `switcher`: \[`SwitcherItem`\], \[`SwitcherState`\], and \[`draw_switcher_modal`\].
 
 ==[Module footer]
 
@@ -71,6 +72,10 @@ A single keybinding entry inside a \[`HelpSection`\].
 
 A titled group of \[`HelpRow`\] items rendered inside \[`draw_help_modal`\].
 
+====[struct ConfirmModal]
+
+Content-sized centered confirmation modal with wrapped body and horizontal wrapped actions.
+
 ===[Functions]
 
 ====[fn centered_rect]
@@ -79,9 +84,17 @@ Computes a centered rectangle occupying `percent_x` by `percent_y` of `area`.
 
 Percentages above `100` are clamped to `100`.
 
+====[fn centered_rect_exact]
+
+Computes a centered rectangle of exact `width` by `height` clamped to `area`.
+
 ====[fn draw_help_modal]
 
 Renders a centered keybinding help overlay from `sections` and an optional `footer_hint`.
+
+====[fn wrap_key_hints]
+
+Formats `hints` horizontally as `[key] label` items, wrapping whole items to fit `max_width`.
 
 ==[Module shell]
 
@@ -92,6 +105,26 @@ Top-level vertical layout splitting a screen into header, body, and footer regio
 ====[struct ShellLayout]
 
 Standard three-row chrome layout shared by `sisho` TUI screens.
+
+==[Module switcher]
+
+Tool-switcher modal state and rendering primitives.
+
+===[Structs]
+
+====[struct SwitcherItem]
+
+A single tool entry displayed in \[`draw_switcher_modal`\].
+
+====[struct SwitcherState]
+
+Interactive selection state for \[`draw_switcher_modal`\].
+
+===[Functions]
+
+====[fn draw_switcher_modal]
+
+Renders a centered tool-switcher modal inside \[`ModalFrame::new(" Switch Tool ", 70, 68)`\].
 
 ==[Module theme]
 
