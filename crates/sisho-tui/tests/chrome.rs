@@ -6,12 +6,13 @@ use ratatui::{
     buffer::Buffer,
     layout::Rect,
     style::{Color, Modifier},
+    text::Line,
     widgets::Paragraph,
 };
 use sisho_tui::{
-    FooterBar, HeaderBar, HelpRow, HelpSection, KeyHint, ModalFrame, ShellLayout, StatusKind,
-    StatusLine, SwitcherItem, SwitcherState, TabItem, Theme, centered_rect, draw_help_modal,
-    draw_switcher_modal,
+    ConfirmModal, FooterBar, HeaderBar, HelpRow, HelpSection, KeyHint, ModalFrame, ShellLayout,
+    StatusKind, StatusLine, SwitcherItem, SwitcherState, TabItem, Theme, centered_rect,
+    centered_rect_exact, draw_help_modal, draw_switcher_modal, wrap_key_hints,
 };
 
 fn render_with(width: u16, height: u16, draw_fn: impl FnOnce(&mut ratatui::Frame)) -> Buffer {
@@ -423,4 +424,92 @@ fn draw_switcher_modal_scrolls_to_keep_selected_item_and_about_visible_in_short_
     assert!(rendered.contains("> notes"));
     assert!(rendered.contains("  Fourth tool description"));
     assert!(!rendered.contains("First tool description"));
+}
+
+#[test]
+fn centered_rect_exact_centers_and_clamps_dimensions() {
+    let screen = Rect::new(0, 0, 100, 40);
+    assert_eq!(
+        centered_rect_exact(50, 10, screen),
+        Rect::new(25, 15, 50, 10)
+    );
+    assert_eq!(centered_rect_exact(140, 80, screen), screen);
+}
+
+#[test]
+fn wrap_key_hints_keeps_items_horizontal_and_wraps_by_whole_item() {
+    let theme = Theme::sisho();
+    let hints = [
+        KeyHint::new("y", "Allow (execute)"),
+        KeyHint::new("d", "Deny (block)"),
+        KeyHint::new("u", "Untrusted"),
+        KeyHint::new("n/Esc", "Cancel"),
+    ];
+
+    let single = wrap_key_hints(&hints, 100, &theme);
+    assert_eq!(single.len(), 1);
+    assert_eq!(
+        single[0].to_string(),
+        "[y] Allow (execute) · [d] Deny (block) · [u] Untrusted · [n/Esc] Cancel"
+    );
+
+    let wrapped = wrap_key_hints(&hints, 40, &theme);
+    assert_eq!(wrapped.len(), 2);
+    assert_eq!(
+        wrapped[0].to_string(),
+        "[y] Allow (execute) · [d] Deny (block)"
+    );
+    assert_eq!(wrapped[1].to_string(), "[u] Untrusted · [n/Esc] Cancel");
+}
+
+#[test]
+fn confirm_modal_renders_horizontal_actions_and_compact_height() {
+    let theme = Theme::sisho();
+    let actions = [
+        KeyHint::new("y/Enter", "Yes, quit"),
+        KeyHint::new("n/Esc", "Cancel"),
+    ];
+    let buffer = render_with(100, 30, |frame| {
+        let area = frame.area();
+        let bg_line = "X".repeat(area.width as usize);
+        let bg = vec![bg_line.as_str(); area.height as usize].join("\n");
+        frame.render_widget(Paragraph::new(bg), area);
+
+        ConfirmModal::new(" Confirm Quit ")
+            .body(vec![Line::from("Quit sisho-board?")])
+            .actions(&actions)
+            .border_color(theme.warning)
+            .render(frame, area, &theme);
+    });
+
+    let rendered = buffer_text(&buffer);
+    assert!(rendered.contains(" Confirm Quit "));
+    assert!(rendered.contains("Quit sisho-board?"));
+    assert!(rendered.contains("[y/Enter] Yes, quit · [n/Esc] Cancel"));
+
+    // Compact height: border + padding + 1 body + 1 gap + 1 action + padding + border = 7 rows.
+    // Top and bottom rows of the 30-row screen should still show background 'X'.
+    assert!(row_text(&buffer, 0).chars().all(|c| c == 'X'));
+    assert!(row_text(&buffer, 29).chars().all(|c| c == 'X'));
+}
+
+#[test]
+fn confirm_modal_wraps_actions_on_narrow_viewport() {
+    let theme = Theme::sisho();
+    let actions = [
+        KeyHint::new("y", "Allow (execute)"),
+        KeyHint::new("d", "Deny (block)"),
+        KeyHint::new("u", "Untrusted"),
+        KeyHint::new("n/Esc", "Cancel"),
+    ];
+    let buffer = render_with(48, 20, |frame| {
+        ConfirmModal::new(" Confirm Extension Trust ")
+            .body(vec![Line::from("Allow sisho-desk?")])
+            .actions(&actions)
+            .render(frame, frame.area(), &theme);
+    });
+
+    let rendered = buffer_text(&buffer);
+    assert!(rendered.contains("[y] Allow (execute) · [d] Deny (block)"));
+    assert!(rendered.contains("[u] Untrusted · [n/Esc] Cancel"));
 }
