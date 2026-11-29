@@ -1112,11 +1112,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795921448,
-        "narHash": "sha256-3hNONkbIN2W2WFgf+6zsIU6+C9koTN+8d3y97iXBxqA=",
+        "lastModified": 1795929088,
+        "narHash": "sha256-/juMT8hypFaPHNRNxh3glfjaIihlFiFKsZRvNU3wuak=",
         "owner": "tomet-lang",
         "repo": "sisho-board",
-        "rev": "4f034ca5ba5f6edf24fd4236812fa96961c33e03",
+        "rev": "17dea17a2a2a5ebd85180e8fc5a2435c65ac6f2b",
         "type": "github"
       },
       "original": {
