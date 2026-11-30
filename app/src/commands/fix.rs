@@ -5,6 +5,7 @@ use std::process::ExitCode;
 
 use anyhow::Result;
 use sisho_run::{Job, Report, run_parallel};
+use sisho_style::{ColorChoice, Stream};
 use sisho_tools::fix_steps;
 
 use super::{exit_code, tool_versions, version_problems, version_steps, write_json};
@@ -25,9 +26,10 @@ pub fn fix(args: &RunArgs) -> Result<ExitCode> {
     let problems = version_problems(&outcomes);
     let versions = tool_versions(&outcomes);
 
+    let color = sisho_style::should_color(Stream::Stdout, ColorChoice::Auto);
     let mut out = io::stdout().lock();
     if !args.json {
-        write!(out, "{}", report::header("fix", &args.path, &versions))?;
+        write!(out, "{}", report::header("fix", &args.path, &versions, color))?;
     }
 
     let mut step_outcomes = Vec::new();
@@ -35,7 +37,7 @@ pub fn fix(args: &RunArgs) -> Result<ExitCode> {
         for step in fix_steps(&args.path) {
             let outcome = step.run();
             if !args.json {
-                write!(out, "{}", report::outcome(&outcome, args.verbose))?;
+                write!(out, "{}", report::outcome(&outcome, args.verbose, color))?;
                 out.flush()?;
             }
             step_outcomes.push(outcome);
@@ -43,7 +45,7 @@ pub fn fix(args: &RunArgs) -> Result<ExitCode> {
     } else {
         for problem in problems {
             if !args.json {
-                write!(out, "{}", report::outcome(&problem, args.verbose))?;
+                write!(out, "{}", report::outcome(&problem, args.verbose, color))?;
             }
             step_outcomes.push(problem);
         }
@@ -58,7 +60,7 @@ pub fn fix(args: &RunArgs) -> Result<ExitCode> {
     if args.json {
         write_json(&mut out, args, &versions, &step_outcomes)?;
     } else {
-        write!(out, "{}", report::summary(&step_outcomes))?;
+        write!(out, "{}", report::summary(&step_outcomes, color))?;
     }
     Ok(exit_code(&Report::new(step_outcomes)))
 }

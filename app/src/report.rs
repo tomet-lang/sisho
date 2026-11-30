@@ -5,6 +5,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use sisho_run::{Outcome, Status};
+use sisho_style::{paint, palette};
 use sisho_tools::Tool;
 
 /// A tool and the version it reported, if it reported one.
@@ -26,13 +27,19 @@ impl ToolVersion {
     }
 }
 
-pub fn header(verb: &str, path: &Path, versions: &[ToolVersion]) -> String {
-    let mut text = format!("sisho {verb} {}\n", path.display());
+pub fn header(verb: &str, path: &Path, versions: &[ToolVersion], color: bool) -> String {
+    let title = format!("sisho {verb} {}", path.display());
+    let mut text = format!("{}\n", paint(palette::header(), title, color));
     let tools: Vec<String> = versions
         .iter()
         .map(|v| match &v.version {
-            Some(version) => version.clone(),
-            None => format!("{}: version unknown", v.tool.name()),
+            Some(version) => paint(palette::muted(), version, color).to_string(),
+            None => paint(
+                palette::warning(),
+                format!("{}: version unknown", v.tool.name()),
+                color,
+            )
+            .to_string(),
         })
         .collect();
     let _ = writeln!(text, "{}\n", tools.join(", "));
@@ -40,14 +47,24 @@ pub fn header(verb: &str, path: &Path, versions: &[ToolVersion]) -> String {
 }
 
 /// One step: a status line, then its output if it failed (or `verbose`).
-pub fn outcome(outcome: &Outcome, verbose: bool) -> String {
-    let mark = if outcome.is_pass() { "✓" } else { "✗" };
-    let mut text = format!(
-        "{mark} {} ({:.2}s){}\n",
-        outcome.name,
-        outcome.duration.as_secs_f64(),
-        detail(&outcome.status)
+pub fn outcome(outcome: &Outcome, verbose: bool, color: bool) -> String {
+    let mark = if outcome.is_pass() {
+        paint(palette::success(), "✓", color)
+    } else {
+        paint(palette::error(), "✗", color)
+    };
+    let duration = paint(
+        palette::muted(),
+        format!("({:.2}s)", outcome.duration.as_secs_f64()),
+        color,
     );
+    let detail_text = detail(&outcome.status);
+    let detail_styled = if detail_text.is_empty() {
+        String::new()
+    } else {
+        paint(palette::error(), detail_text, color).to_string()
+    };
+    let mut text = format!("{mark} {} {duration}{detail_styled}\n", outcome.name);
     if verbose || !outcome.is_pass() {
         for stream in [&outcome.stdout, &outcome.stderr] {
             for line in stream.lines() {
@@ -68,12 +85,14 @@ fn detail(status: &Status) -> String {
     }
 }
 
-pub fn summary(outcomes: &[Outcome]) -> String {
+pub fn summary(outcomes: &[Outcome], color: bool) -> String {
     let failed = outcomes.iter().filter(|o| !o.is_pass()).count();
     if failed == 0 {
-        format!("\nall {} steps passed\n", outcomes.len())
+        let msg = format!("all {} steps passed", outcomes.len());
+        format!("\n{}\n", paint(palette::success(), msg, color))
     } else {
-        format!("\n{failed} of {} steps did not pass\n", outcomes.len())
+        let msg = format!("{failed} of {} steps did not pass", outcomes.len());
+        format!("\n{}\n", paint(palette::error(), msg, color))
     }
 }
 

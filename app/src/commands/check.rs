@@ -5,6 +5,7 @@ use std::process::ExitCode;
 
 use anyhow::Result;
 use sisho_run::{Job, Report, run_parallel};
+use sisho_style::{ColorChoice, Stream};
 use sisho_tools::check_steps;
 
 use super::{exit_code, tool_versions, version_problems, version_steps, write_json};
@@ -32,11 +33,16 @@ pub fn check(args: &RunArgs) -> Result<ExitCode> {
     if args.json {
         write_json(&mut out, args, &versions, &step_outcomes)?;
     } else {
-        write!(out, "{}", report::header("check", &args.path, &versions))?;
+        let color = sisho_style::should_color(Stream::Stdout, ColorChoice::Auto);
+        write!(
+            out,
+            "{}",
+            report::header("check", &args.path, &versions, color)
+        )?;
         for outcome in &step_outcomes {
-            write!(out, "{}", report::outcome(outcome, args.verbose))?;
+            write!(out, "{}", report::outcome(outcome, args.verbose, color))?;
         }
-        write!(out, "{}", report::summary(&step_outcomes))?;
+        write!(out, "{}", report::summary(&step_outcomes, color))?;
     }
     Ok(exit_code(&Report::new(step_outcomes)))
 }

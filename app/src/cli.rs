@@ -7,7 +7,8 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 #[command(
     name = "sisho",
     version,
-    about = "Orchestrate the Tomet ecosystem (tomet, twrit, catasto, tetch, tandr)"
+    about = "Orchestrate the Tomet ecosystem (tomet, twrit, catasto, tetch, tandr)",
+    styles = sisho_style::clap_styles(),
 )]
 pub struct Cli {
     /// Number of parallel jobs to run.
