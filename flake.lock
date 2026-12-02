@@ -1294,11 +1294,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1796214179,
-        "narHash": "sha256-neEL7N4NqZKe0PGmOJ/sU6nV4AY2LF9lrq26jlOrFSA=",
+        "lastModified": 1796223003,
+        "narHash": "sha256-gsINMMDHgNN56ivzabhAqkQxtcHFEXYS1eCM+gIqIQs=",
         "owner": "tomet-lang",
         "repo": "sisho-release",
-        "rev": "0509d5311603065e78802e243d195fbfd75cc1c1",
+        "rev": "0ba2a45ac14e21811d6639ac99993de3d4dea94b",
         "type": "github"
       },
       "original": {
