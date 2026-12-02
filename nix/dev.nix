@@ -11,6 +11,7 @@
   sisho-desk,
   sisho-audit,
   sisho-history,
+  sisho-release,
   ...
 }:
 let
@@ -36,6 +37,7 @@ mkShell {
     sisho-board
     sisho-desk
     sisho-history
+    sisho-release
 
     just
 

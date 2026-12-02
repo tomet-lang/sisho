@@ -73,6 +73,13 @@
       inputs.catasto.follows = "";
       inputs.sisho.follows = "";
     };
+    sisho-release = {
+      url = "github:tomet-lang/sisho-release";
+      inputs.tomet.follows = "";
+      inputs.twrit.follows = "";
+      inputs.catasto.follows = "";
+      inputs.sisho.follows = "";
+    };
     catasto = {
       url = "github:tomet-lang/fs-catasto";
       inputs.tomet.follows = "";

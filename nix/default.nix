@@ -24,6 +24,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
       deskPkgs = inputs.sisho-desk.packages.${system};
       auditPkgs = inputs.sisho-audit.packages.${system};
       historyPkgs = inputs.sisho-history.packages.${system};
+      releasePkgs = inputs.sisho-release.packages.${system};
       catastoPkgs = inputs.catasto.packages.${system};
       tetchPkgs = inputs.tetch.packages.${system};
 
@@ -63,6 +64,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         inherit (deskPkgs) sisho-desk;
         inherit (auditPkgs) sisho-audit;
         inherit (historyPkgs) sisho-history;
+        inherit (releasePkgs) sisho-release;
 
         # Minimal starter bundle for newcomers and PKM beginners.
         starter = combine [
@@ -83,6 +85,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
           tetch
           sisho
           sisho-audit
+          sisho-release
         ];
 
         # Full ecosystem bundle (`starter` + `toolchain`).
@@ -98,6 +101,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
           sisho-desk
           sisho-audit
           sisho-history
+          sisho-release
         ];
       };
 
@@ -115,6 +119,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         inherit (deskPkgs) sisho-desk;
         inherit (auditPkgs) sisho-audit;
         inherit (historyPkgs) sisho-history;
+        inherit (releasePkgs) sisho-release;
       };
 
       treefmt = import ./formatter.nix {

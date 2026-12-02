@@ -76,13 +76,13 @@ Nothing in `sisho` needs Nix: it finds `tomet` and `twrit` on `PATH`, however th
 inputs.sisho.url = "github:tomet-lang/sisho";
 
 # in a dev shell:
-packages = [ sisho.packages.${system}.toolchain ];   # tomet, tomet-lsp, tomet-shelf, twrit, catasto, tetch, sisho and sisho-audit
+packages = [ sisho.packages.${system}.toolchain ];   # tomet, tomet-lsp, tomet-shelf, twrit, catasto, tetch, sisho, sisho-audit and sisho-release
 ```
 
-Packages are `sisho`, `tomet`, `tomet-lsp`, `twrit`, `catasto`, `tetch`, `tomet-shelf`, `sisho-board`, `sisho-desk` and `sisho-audit`:
+Packages are `sisho`, `tomet`, `tomet-lsp`, `twrit`, `catasto`, `tetch`, `tomet-shelf`, `sisho-board`, `sisho-desk`, `sisho-audit` and `sisho-release`:
 
 - `starter`: `tomet`, `sisho`, `sisho-board` and `sisho-desk` (trying Tomet / PKM workflows).
-- `toolchain`: `tomet`, `tomet-lsp`, `tomet-shelf`, `twrit`, `catasto`, `tetch`, `sisho` and `sisho-audit` (Tomet ecosystem repositories and CI).
+- `toolchain`: `tomet`, `tomet-lsp`, `tomet-shelf`, `twrit`, `catasto`, `tetch`, `sisho`, `sisho-audit` and `sisho-release` (Tomet ecosystem repositories and CI).
 - `full`: all packages (`starter` + `toolchain`).
 
 To choose your own set, as with fenix:
