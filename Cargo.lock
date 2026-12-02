@@ -472,7 +472,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 [[package]]
 name = "repo-dirs"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/repo-dirs.git#7e1a2328bb957379633fb3864b0961f1b440fe20"
+source = "git+https://github.com/tomet-lang/repo-dirs.git#69e2eab87f5b6c234aa2138f99a261c0c890c90f"
 
 [[package]]
 name = "rowan"

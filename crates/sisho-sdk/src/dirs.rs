@@ -80,16 +80,19 @@ pub fn repo_config_file(root: impl Into<PathBuf>, word: &str, ext: &str) -> Path
     repo_sisho_dir(root).config_file(format!("{word}.{ext}"))
 }
 
-/// Build a [`ConfigLocator`] targeting `<root>/.config/sisho/<word>.<ext>`.
+/// Build a [`ConfigLocator`] targeting `<root>/.config/sisho/<word>.<ext>` and
+/// `<root>/.config/sisho-<word>.<ext>`.
 ///
 /// The returned locator uses [`repo_dirs::ConflictPolicy::Deny`] by default, so
-/// callers can chain `.in_root(...)` for legacy root-level fallbacks and call
+/// having both paths present simultaneously returns [`repo_dirs::ResolveError::Ambiguous`].
+/// Callers can also chain `.in_root(...)` for legacy root-level fallbacks and call
 /// `.resolve()`.
 #[must_use]
 pub fn repo_config_locator(root: impl Into<PathBuf>, word: &str, ext: &str) -> ConfigLocator {
     RepoDirs::from_root(root)
         .locate()
         .in_config(format!("sisho/{word}.{ext}"))
+        .in_config(format!("sisho-{word}.{ext}"))
 }
 
 fn is_non_empty(value: &OsStr) -> bool {
@@ -270,16 +273,41 @@ mod tests {
 
     #[test]
     fn repo_config_locator_without_fallback() {
-        let tmp = TempDir::new("locator-no-fallback");
-        let locator = repo_config_locator(&tmp.path, "board", "toml");
-        assert_eq!(locator.resolve().expect("resolve missing"), None);
+        let tmp_missing = TempDir::new("locator-missing");
+        let locator_missing = repo_config_locator(&tmp_missing.path, "board", "toml");
+        assert_eq!(locator_missing.resolve().expect("resolve missing"), None);
 
-        let expected = tmp.path.join(".config/sisho/board.toml");
-        write_empty_file(&expected);
-
+        let tmp_nested = TempDir::new("locator-nested");
+        let nested_path = tmp_nested.path.join(".config/sisho/board.toml");
+        write_empty_file(&nested_path);
         assert_eq!(
-            locator.resolve().expect("resolve existing"),
-            Some(expected)
+            repo_config_locator(&tmp_nested.path, "board", "toml")
+                .resolve()
+                .expect("resolve nested"),
+            Some(nested_path)
+        );
+
+        let tmp_prefixed = TempDir::new("locator-prefixed");
+        let prefixed_path = tmp_prefixed.path.join(".config/sisho-board.toml");
+        write_empty_file(&prefixed_path);
+        assert_eq!(
+            repo_config_locator(&tmp_prefixed.path, "board", "toml")
+                .resolve()
+                .expect("resolve prefixed"),
+            Some(prefixed_path)
+        );
+
+        let tmp_both = TempDir::new("locator-both-config");
+        let both_nested = tmp_both.path.join(".config/sisho/board.toml");
+        let both_prefixed = tmp_both.path.join(".config/sisho-board.toml");
+        write_empty_file(&both_nested);
+        write_empty_file(&both_prefixed);
+        let err = repo_config_locator(&tmp_both.path, "board", "toml")
+            .resolve()
+            .expect_err("both config paths should be ambiguous");
+        assert_eq!(
+            err,
+            repo_dirs::ResolveError::Ambiguous(vec![both_nested, both_prefixed])
         );
     }
 
@@ -294,6 +322,15 @@ mod tests {
             .expect("resolve config only");
         assert_eq!(resolved, Some(config_path));
 
+        let tmp_prefixed = TempDir::new("locator-prefixed-only");
+        let prefixed_path = tmp_prefixed.path.join(".config/sisho-board.toml");
+        write_empty_file(&prefixed_path);
+        let resolved = repo_config_locator(&tmp_prefixed.path, "board", "toml")
+            .in_root(".board.toml")
+            .resolve()
+            .expect("resolve prefixed only");
+        assert_eq!(resolved, Some(prefixed_path));
+
         let tmp_legacy = TempDir::new("locator-legacy-only");
         let legacy_path = tmp_legacy.path.join(".board.toml");
         write_empty_file(&legacy_path);
@@ -303,18 +340,20 @@ mod tests {
             .expect("resolve legacy only");
         assert_eq!(resolved, Some(legacy_path));
 
-        let tmp_both = TempDir::new("locator-both");
-        let both_config = tmp_both.path.join(".config/sisho/board.toml");
-        let both_legacy = tmp_both.path.join(".board.toml");
-        write_empty_file(&both_config);
-        write_empty_file(&both_legacy);
-        let err = repo_config_locator(&tmp_both.path, "board", "toml")
+        let tmp_all = TempDir::new("locator-all-three");
+        let all_nested = tmp_all.path.join(".config/sisho/board.toml");
+        let all_prefixed = tmp_all.path.join(".config/sisho-board.toml");
+        let all_legacy = tmp_all.path.join(".board.toml");
+        write_empty_file(&all_nested);
+        write_empty_file(&all_prefixed);
+        write_empty_file(&all_legacy);
+        let err = repo_config_locator(&tmp_all.path, "board", "toml")
             .in_root(".board.toml")
             .resolve()
-            .expect_err("both files should be ambiguous");
+            .expect_err("all three files should be ambiguous");
         assert_eq!(
             err,
-            repo_dirs::ResolveError::Ambiguous(vec![both_config, both_legacy])
+            repo_dirs::ResolveError::Ambiguous(vec![all_nested, all_prefixed, all_legacy])
         );
     }
 }
