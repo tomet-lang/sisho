@@ -5,10 +5,16 @@
 //! in the child process environment. Extensions can call [`config_dir`] and
 //! [`data_dir`] to resolve their isolated directories whether invoked via
 //! `sisho <word>` or directly as `sisho-<word>`.
+//!
+//! For repository-level configuration under `<root>/.config/sisho/`, this module
+//! also provides [`repo_sisho_dir`], [`repo_config_file`], and
+//! [`repo_config_locator`] backed by [`repo_dirs`].
 
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
+
+use repo_dirs::{ConfigLocator, NamespaceDirs, RepoDirs};
 
 /// Environment variable set by `sisho` pointing to the extension's configuration directory
 /// (`$XDG_CONFIG_HOME/sisho/<word>` or `$HOME/.config/sisho/<word>`).
@@ -60,6 +66,30 @@ where
         &[".local", "share"],
         lookup,
     )
+}
+
+/// Return the repository-level `sisho` namespace directory (`<root>/.config/sisho`).
+#[must_use]
+pub fn repo_sisho_dir(root: impl Into<PathBuf>) -> NamespaceDirs {
+    RepoDirs::from_root(root).namespace("sisho")
+}
+
+/// Return the repository-level configuration file path `<root>/.config/sisho/<word>.<ext>`.
+#[must_use]
+pub fn repo_config_file(root: impl Into<PathBuf>, word: &str, ext: &str) -> PathBuf {
+    repo_sisho_dir(root).config_file(format!("{word}.{ext}"))
+}
+
+/// Build a [`ConfigLocator`] targeting `<root>/.config/sisho/<word>.<ext>`.
+///
+/// The returned locator uses [`repo_dirs::ConflictPolicy::Deny`] by default, so
+/// callers can chain `.in_root(...)` for legacy root-level fallbacks and call
+/// `.resolve()`.
+#[must_use]
+pub fn repo_config_locator(root: impl Into<PathBuf>, word: &str, ext: &str) -> ConfigLocator {
+    RepoDirs::from_root(root)
+        .locate()
+        .in_config(format!("sisho/{word}.{ext}"))
 }
 
 fn is_non_empty(value: &OsStr) -> bool {
@@ -181,5 +211,110 @@ mod tests {
 
         let with_none = resolve_data_dir_with("desk", |_| None);
         assert_eq!(with_none, None);
+    }
+
+    struct TempDir {
+        path: PathBuf,
+    }
+
+    impl TempDir {
+        fn new(label: &str) -> Self {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+            static COUNTER: AtomicUsize = AtomicUsize::new(0);
+            let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = std::env::temp_dir().join(format!(
+                "sisho-sdk-dirs-{}-{}-{id}",
+                std::process::id(),
+                label
+            ));
+            let _ = std::fs::remove_dir_all(&path);
+            std::fs::create_dir_all(&path).expect("create temp dir");
+            Self { path }
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.path);
+        }
+    }
+
+    fn write_empty_file(path: &std::path::Path) {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).expect("create parent dirs");
+        }
+        std::fs::write(path, "").expect("write file");
+    }
+
+    #[test]
+    fn repo_sisho_dir_returns_dot_config_sisho() {
+        let dir = repo_sisho_dir("/workspace/project");
+        assert_eq!(
+            dir.config_dir(),
+            std::path::Path::new("/workspace/project/.config/sisho")
+        );
+        assert_eq!(
+            dir.config_file("board.toml"),
+            PathBuf::from("/workspace/project/.config/sisho/board.toml")
+        );
+    }
+
+    #[test]
+    fn repo_config_file_returns_expected_path() {
+        let path = repo_config_file("/workspace/project", "board", "toml");
+        assert_eq!(
+            path,
+            PathBuf::from("/workspace/project/.config/sisho/board.toml")
+        );
+    }
+
+    #[test]
+    fn repo_config_locator_without_fallback() {
+        let tmp = TempDir::new("locator-no-fallback");
+        let locator = repo_config_locator(&tmp.path, "board", "toml");
+        assert_eq!(locator.resolve().expect("resolve missing"), None);
+
+        let expected = tmp.path.join(".config/sisho/board.toml");
+        write_empty_file(&expected);
+
+        assert_eq!(
+            locator.resolve().expect("resolve existing"),
+            Some(expected)
+        );
+    }
+
+    #[test]
+    fn repo_config_locator_with_root_fallback_and_ambiguity() {
+        let tmp_config = TempDir::new("locator-config-only");
+        let config_path = tmp_config.path.join(".config/sisho/board.toml");
+        write_empty_file(&config_path);
+        let resolved = repo_config_locator(&tmp_config.path, "board", "toml")
+            .in_root(".board.toml")
+            .resolve()
+            .expect("resolve config only");
+        assert_eq!(resolved, Some(config_path));
+
+        let tmp_legacy = TempDir::new("locator-legacy-only");
+        let legacy_path = tmp_legacy.path.join(".board.toml");
+        write_empty_file(&legacy_path);
+        let resolved = repo_config_locator(&tmp_legacy.path, "board", "toml")
+            .in_root(".board.toml")
+            .resolve()
+            .expect("resolve legacy only");
+        assert_eq!(resolved, Some(legacy_path));
+
+        let tmp_both = TempDir::new("locator-both");
+        let both_config = tmp_both.path.join(".config/sisho/board.toml");
+        let both_legacy = tmp_both.path.join(".board.toml");
+        write_empty_file(&both_config);
+        write_empty_file(&both_legacy);
+        let err = repo_config_locator(&tmp_both.path, "board", "toml")
+            .in_root(".board.toml")
+            .resolve()
+            .expect_err("both files should be ambiguous");
+        assert_eq!(
+            err,
+            repo_dirs::ResolveError::Ambiguous(vec![both_config, both_legacy])
+        );
     }
 }

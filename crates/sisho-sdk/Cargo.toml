@@ -9,5 +9,6 @@ publish                = false
 
 [dependencies]
 jobserver-gate = { workspace = true }
+repo-dirs      = { workspace = true }
 serde          = { workspace = true }
 serde_json     = { workspace = true }

@@ -29,6 +29,7 @@ tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git" }
 tomet-spec        = { git = "https://github.com/tomet-lang/tomet.git" }
 #---
 jobserver-gate = { git = "https://github.com/tomet-lang/jobserver-gate.git" }
+repo-dirs      = { git = "https://github.com/tomet-lang/repo-dirs.git" }
 #--- Crates.io ---
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = [
