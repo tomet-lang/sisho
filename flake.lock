@@ -1294,11 +1294,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1796194345,
-        "narHash": "sha256-yCwgTf//8uCphVA+JbfeXX7GXzrEwUEdh8I9wZIbKIY=",
+        "lastModified": 1796214179,
+        "narHash": "sha256-neEL7N4NqZKe0PGmOJ/sU6nV4AY2LF9lrq26jlOrFSA=",
         "owner": "tomet-lang",
         "repo": "sisho-release",
-        "rev": "7ea131d414c189eaa15ed994217813935a6b3f49",
+        "rev": "0509d5311603065e78802e243d195fbfd75cc1c1",
         "type": "github"
       },
       "original": {
@@ -1346,11 +1346,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795810326,
-        "narHash": "sha256-IBZ8TEd7bu/HLJFOH5kXeU3GAJhC39cqmS31Rv8e984=",
+        "lastModified": 1796197096,
+        "narHash": "sha256-zq0YFcmW02VRls2n9S1pcdmL3a+5X2A6QOcCK7rU3aw=",
         "owner": "tomet-lang",
         "repo": "tomet",
-        "rev": "1aee1e7e5a218003fc7ffdabad5a62e8b5a7535f",
+        "rev": "0d5e887150facec336efedcb2a446c25b76545cb",
         "type": "github"
       },
       "original": {
@@ -1372,11 +1372,11 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1795813575,
-        "narHash": "sha256-zdL9wSNtjmnowgfI+fc02Wo/26kqIaZ5xfP0eNfXlJM=",
+        "lastModified": 1796218842,
+        "narHash": "sha256-uifYQyNYvVYKUPQ/zaaRg2mbyHCYYNvZ4juIGClFOC8=",
         "owner": "tomet-lang",
         "repo": "tomet-shelf",
-        "rev": "84c1fa2beb1291e47ae06c11364bf16fcc72f654",
+        "rev": "953b98672bf0296c70f0d9421cc43417d3d2debb",
         "type": "github"
       },
       "original": {
