@@ -3,6 +3,7 @@
   mkShell,
   fenix,
   tomet,
+  tomet-convert,
   tomet-lsp,
   twrit,
   catasto,
@@ -29,6 +30,7 @@ in
 mkShell {
   buildInputs = with pkgs; [
     tomet
+    tomet-convert
     tomet-lsp
     twrit
     catasto

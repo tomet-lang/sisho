@@ -23,5 +23,5 @@ fn bare_sisho_prints_help_and_exits_2() {
     assert!(out.contains("check"), "{out}");
     assert!(out.contains("fix"), "{out}");
     assert!(out.contains("--list"), "{out}");
-    assert!(out.contains("Tools: tomet, twrit"), "{out}");
+    assert!(out.contains("Tools: tomet, tomet-convert, twrit"), "{out}");
 }

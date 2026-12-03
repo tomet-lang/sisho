@@ -8,6 +8,9 @@ use crate::version::{self, Verdict, Version};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
     Tomet,
+    /// `tomet-convert`: what a document is written as in another format, and the
+    /// outputs a document declares with `::export`.
+    Convert,
     Twrit,
     Catasto,
     Tetch,
@@ -15,12 +18,19 @@ pub enum Tool {
 
 impl Tool {
     /// Every tool, in the order plans list them.
-    pub const ALL: [Tool; 4] = [Tool::Tomet, Tool::Twrit, Tool::Catasto, Tool::Tetch];
+    pub const ALL: [Tool; 5] = [
+        Tool::Tomet,
+        Tool::Convert,
+        Tool::Twrit,
+        Tool::Catasto,
+        Tool::Tetch,
+    ];
 
     /// The tool's name, which is also its program name on `PATH`.
     pub fn name(self) -> &'static str {
         match self {
             Tool::Tomet => "tomet",
+            Tool::Convert => "tomet-convert",
             Tool::Twrit => "twrit",
             Tool::Catasto => "catasto",
             Tool::Tetch => "tetch",
@@ -36,7 +46,7 @@ impl Tool {
     ///
     /// `tomet` and `twrit` gave `--version` its meaning at 0.2.0, so one that
     /// cannot report a version is older than that. `catasto` and `tetch` have
-    /// reported one since their first release, 0.1.0. When `sisho` comes to
+    /// reported one since their first release, 0.1.0, and so has `tomet-convert`. When `sisho` comes to
     /// rely on something a later version added, this is where that is said:
     /// `tomet` 0.4.0 is the first whose conversion commands take a directory,
     /// `-` and `--dry-run` alike, which `sisho convert` leaves to them, and
@@ -45,6 +55,7 @@ impl Tool {
     pub const fn min_version(self) -> Version {
         match self {
             Tool::Tomet => Version::new(0, 5, 0),
+            Tool::Convert => Version::new(0, 1, 0),
             Tool::Twrit => Version::new(0, 2, 0),
             Tool::Catasto => Version::new(0, 1, 0),
             Tool::Tetch => Version::new(0, 1, 0),

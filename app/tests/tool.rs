@@ -76,7 +76,7 @@ fn a_name_that_is_not_a_tool_is_a_usage_error_that_lists_the_tools() {
         "{text}"
     );
     assert!(
-        text.contains("tools: tomet, twrit, catasto, tetch, shelf"),
+        text.contains("tools: tomet, tomet-convert, twrit, catasto, tetch, shelf"),
         "{text}"
     );
 }
@@ -92,7 +92,7 @@ fn the_help_names_every_tool() {
     let sandbox = Sandbox::new("help").all_tools();
     let text = stdout(&sandbox.sisho(&["--help"], ""));
     assert!(
-        text.contains("Tools: tomet, twrit, catasto, tetch, shelf"),
+        text.contains("Tools: tomet, tomet-convert, twrit, catasto, tetch, shelf"),
         "{text}"
     );
     assert!(

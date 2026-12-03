@@ -1,7 +1,7 @@
 //! Layer 1: `sisho serve`.
 //!
 //! One document, as HTML, over HTTP on 127.0.0.1, rendered again on every
-//! request: edit the file and reload the page. The rendering is `tomet html`,
+//! request: edit the file and reload the page. The rendering is `tomet-convert --to html`,
 //! run for each request, so what you see is what `sisho convert --to html`
 //! writes.
 //!
@@ -35,7 +35,7 @@ pub struct Options {
 
 /// The document as HTML, as it is on disk now.
 ///
-/// `Err` says why it could not be shown, in `tomet`'s own words.
+/// `Err` says why it could not be shown, in `tomet-convert`'s own words.
 pub fn render_page(options: &Options) -> Result<String> {
     let mut conversion = Conversion::new(&options.file, Direction::To(Target::Html));
     conversion.advanced = options.advanced;
@@ -43,14 +43,14 @@ pub fn render_page(options: &Options) -> Result<String> {
     page_of(conversion.step().run())
 }
 
-/// The page `tomet html` wrote, or why it did not.
+/// The page `tomet-convert --to html` wrote, or why it did not.
 fn page_of(outcome: Outcome) -> Result<String> {
     let said = outcome.stderr.trim();
     let reason = match &outcome.status {
         Status::Passed => return Ok(outcome.stdout),
-        Status::NotFound => "tomet is not on PATH".to_owned(),
-        Status::CouldNotStart { reason } => format!("could not start tomet: {reason}"),
-        // What `tomet` said is the reason, in its own words.
+        Status::NotFound => "tomet-convert is not on PATH".to_owned(),
+        Status::CouldNotStart { reason } => format!("could not start tomet-convert: {reason}"),
+        // What `tomet-convert` said is the reason, in its own words.
         Status::Failed { .. } | Status::Signalled { .. } if !said.is_empty() => said.to_owned(),
         Status::Failed { code } => format!("`{}` exited with code {code}", outcome.command_line),
         Status::Signalled { signal } => {
@@ -81,7 +81,7 @@ pub fn serve(port: u16, options: Options, on_listening: impl FnOnce(SocketAddr))
 }
 
 async fn page(State(options): State<Arc<Options>>) -> (StatusCode, Html<String>) {
-    // Running `tomet` blocks, so it is not done on the runtime's own threads.
+    // Running `tomet-convert` blocks, so it is not done on the runtime's own threads.
     let worker = Arc::clone(&options);
     let rendered = tokio::task::spawn_blocking(move || render_page(&worker)).await;
     match rendered {
@@ -130,17 +130,23 @@ mod tests {
     use super::*;
 
     fn outcome(status: Status, stdout: &str, stderr: &str) -> Outcome {
-        Outcome::in_process("tomet html", status, stdout, stderr, Duration::ZERO)
+        Outcome::in_process(
+            "tomet-convert --to html",
+            status,
+            stdout,
+            stderr,
+            Duration::ZERO,
+        )
     }
 
     #[test]
-    fn the_page_is_what_tomet_html_wrote() {
+    fn the_page_is_what_tomet_convert_wrote() {
         let page = page_of(outcome(Status::Passed, "<html>page</html>\n", "")).unwrap();
         assert_eq!(page, "<html>page</html>\n");
     }
 
     #[test]
-    fn a_failure_is_shown_in_tomets_own_words() {
+    fn a_failure_is_shown_in_tomet_converts_own_words() {
         let error = page_of(outcome(
             Status::Failed { code: 1 },
             "",
@@ -153,14 +159,17 @@ mod tests {
     #[test]
     fn a_failure_that_said_nothing_still_says_what_ran() {
         let error = page_of(outcome(Status::Failed { code: 3 }, "", "")).unwrap_err();
-        assert!(error.to_string().contains("tomet html"), "{error}");
+        assert!(
+            error.to_string().contains("tomet-convert --to html"),
+            "{error}"
+        );
         assert!(error.to_string().contains("code 3"), "{error}");
     }
 
     #[test]
-    fn a_tomet_that_is_not_installed_is_said_so() {
+    fn a_tomet_convert_that_is_not_installed_is_said_so() {
         let error = page_of(outcome(Status::NotFound, "", "")).unwrap_err();
-        assert_eq!(error.to_string(), "tomet is not on PATH");
+        assert_eq!(error.to_string(), "tomet-convert is not on PATH");
     }
 
     #[test]
@@ -179,7 +188,7 @@ mod tests {
         assert!(!page.contains("<here>"), "{page}");
     }
 
-    /// Only `/` is a route, so nothing else runs `tomet`.
+    /// Only `/` is a route, so nothing else runs `tomet-convert`.
     #[tokio::test]
     async fn any_other_path_is_not_found() {
         let options = Options {

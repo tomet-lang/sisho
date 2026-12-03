@@ -1,4 +1,4 @@
-//! `sisho convert`: one verb over the six conversion commands of `tomet`.
+//! `sisho convert`: the conversions of `tomet-convert`, by format name.
 
 use std::process::ExitCode;
 
@@ -13,8 +13,8 @@ use crate::cli::ConvertArgs;
 /// is.
 ///
 /// This is `sisho`'s part: naming the formats, and refusing what only means
-/// something in one direction before `tomet` is started. The converting is
-/// `tomet`'s.
+/// something in one direction before `tomet-convert` is started. The converting is
+/// `tomet-convert`'s.
 pub fn convert_direction(
     args: &ConvertArgs,
 ) -> Result<Direction, (clap::error::ErrorKind, String)> {
@@ -82,7 +82,7 @@ pub fn convert_direction(
     Ok(direction)
 }
 
-/// The step `convert` runs: the `tomet` command that converts this way, with
+/// The step `convert` runs: `tomet-convert` asked to convert this way, with
 /// the rest of the command line.
 pub fn convert_step(args: &ConvertArgs, direction: Direction) -> Step {
     let mut conversion = Conversion::new(&args.path, direction);
@@ -96,9 +96,9 @@ pub fn convert_step(args: &ConvertArgs, direction: Direction) -> Step {
     conversion.step()
 }
 
-/// Run it with the terminal handed to `tomet`, so that a pipe into `-` and
-/// out of standard output are `tomet`'s own, and what it prints and the code
+/// Run it with the terminal handed to `tomet-convert`, so that a pipe into `-` and
+/// out of standard output are `tomet-convert`'s own, and what it prints and the code
 /// it exits with are what `sisho` prints and exits with.
 pub fn convert(args: &ConvertArgs, direction: &Direction) -> ExitCode {
-    run_inherited(&convert_step(args, *direction), Tool::Tomet.name())
+    run_inherited(&convert_step(args, *direction), Tool::Convert.name())
 }

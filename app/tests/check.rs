@@ -13,12 +13,12 @@ fn check_passes_when_every_tool_passes() {
     let text = stdout(&output);
     assert_eq!(code(&output), 0, "{text}");
     assert!(
-        text.contains("tomet 9.9.9, twrit 9.9.9, catasto 9.9.9, tetch 9.9.9"),
+        text.contains("tomet 9.9.9, tomet-convert 9.9.9, twrit 9.9.9, catasto 9.9.9, tetch 9.9.9"),
         "{text}"
     );
     assert!(text.contains("✓ tomet check"), "{text}");
     assert!(text.contains("✓ tomet format --check"), "{text}");
-    assert!(text.contains("✓ tomet export --check"), "{text}");
+    assert!(text.contains("✓ tomet-convert --check"), "{text}");
     assert!(text.contains("✓ twrit check"), "{text}");
     assert!(text.contains("✓ catasto check"), "{text}");
     assert!(text.contains("✓ tetch check"), "{text}");
@@ -36,7 +36,7 @@ fn a_failing_step_fails_the_run_and_shows_why_but_stops_nothing() {
     assert!(text.contains("boom from tomet format --check"), "{text}");
     // The others still ran, and still passed.
     assert!(text.contains("✓ tomet check"), "{text}");
-    assert!(text.contains("✓ tomet export --check"), "{text}");
+    assert!(text.contains("✓ tomet-convert --check"), "{text}");
     assert!(text.contains("✓ twrit check"), "{text}");
     assert!(text.contains("✓ catasto check"), "{text}");
     assert!(text.contains("✓ tetch check"), "{text}");
@@ -71,7 +71,7 @@ fn the_path_is_handed_to_every_step() {
     let text = stdout(&sandbox.sisho(&["check", "-v", "vault"], ""));
     assert!(text.contains("args: check vault"), "{text}");
     assert!(text.contains("args: format --check vault"), "{text}");
-    assert!(text.contains("args: export --check vault"), "{text}");
+    assert!(text.contains("args: --check vault"), "{text}");
     assert!(text.starts_with("sisho check vault\n"), "{text}");
 }
 
@@ -93,7 +93,7 @@ fn json_reports_every_step_and_whether_the_run_passed() {
         [
             "tomet check",
             "tomet format --check",
-            "tomet export --check",
+            "tomet-convert --check",
             "twrit check",
             "catasto check",
             "tetch check",
@@ -184,10 +184,12 @@ fn json_says_what_each_tool_needs_and_lists_a_version_problem_as_a_step() {
 
     // Each tool has a minimum of its own: tomet's moved with its conversions.
     assert_eq!(json["tools"][0]["needs"], "0.5.0");
-    assert_eq!(json["tools"][1]["needs"], "0.2.0");
-    assert_eq!(json["tools"][1]["version"], "twrit 0.1.5");
-    assert_eq!(json["tools"][2]["needs"], "0.1.0");
+    assert_eq!(json["tools"][1]["name"], "tomet-convert");
+    assert_eq!(json["tools"][1]["needs"], "0.1.0");
+    assert_eq!(json["tools"][2]["needs"], "0.2.0");
+    assert_eq!(json["tools"][2]["version"], "twrit 0.1.5");
     assert_eq!(json["tools"][3]["needs"], "0.1.0");
+    assert_eq!(json["tools"][4]["needs"], "0.1.0");
     assert_eq!(json["ok"], false);
     assert_eq!(json["steps"][0]["name"], "twrit version");
     assert_eq!(json["steps"][0]["status"], "failed");

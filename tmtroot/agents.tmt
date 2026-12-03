@@ -36,7 +36,7 @@ Always state what you intend to do before doing it. Never execute non-trivial ac
 All Markdown files (`README.md`, `AGENTS.md`) are generated build artifacts, not source files. `CLAUDE.md` is the one exception: it holds only the line `@AGENTS.md`.
 - Never edit a generated `.md` file directly.
 - Always edit the corresponding `.tmt` file under @dir(tmtroot/).
-- Run `just docs` (or `tomet export .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
+- Run `just docs` (or `tomet-convert .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
 - Direct edits to generated `.md` files will be overwritten and will fail lint checks.
 
 ==[ What this is ]
@@ -45,8 +45,8 @@ All Markdown files (`README.md`, `AGENTS.md`) are generated build artifacts, not
 
 The rules that follow from that memo:
 -| `sisho` has no manifest of its own. Each tool carries its own. If something seems to need a `sisho` setting, treat it as a design question first.
--| The core tools are called as subprocesses, never linked as crates. Only what `sisho` implements itself (`sisho spec`) uses `tomet` crates, through git dependencies. Conversions and the link check are `tomet`'s: `sisho convert` and `sisho serve` call the `tomet` binary.
--| `sisho` is not a task runner. It does not execute arbitrary commands. The only programs it starts are the tools it knows by name (`tomet`, `twrit`, `catasto`, `tetch`, `tandr`, `tomet-shelf`) and, for `sisho <word>`, a program named `sisho-<word>` on `PATH` (the contract is in `tmtroot/spec/cli/extension.tmt`). Nothing in a vault, a config or a manifest names a program to run.
+-| The core tools are called as subprocesses, never linked as crates. Only what `sisho` implements itself (`sisho spec`) uses `tomet` crates, through git dependencies. The link check is `tomet`'s and conversions are `tomet-convert`'s: `sisho convert` and `sisho serve` call the `tomet-convert` binary.
+-| `sisho` is not a task runner. It does not execute arbitrary commands. The only programs it starts are the tools it knows by name (`tomet`, `tomet-convert`, `twrit`, `catasto`, `tetch`, `tandr`, `tomet-shelf`) and, for `sisho <word>`, a program named `sisho-<word>` on `PATH` (the contract is in `tmtroot/spec/cli/extension.tmt`). Nothing in a vault, a config or a manifest names a program to run.
 
 Read `CONTRIBUTING.md` for the contribution workflow, commit conventions, and verification steps.
 

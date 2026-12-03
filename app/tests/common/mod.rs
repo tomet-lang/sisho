@@ -1,4 +1,4 @@
-//! A directory of fake `tomet`, `twrit`, `catasto` and `tetch` programs on a `PATH` the test
+//! A directory of fake `tomet`, `tomet-convert`, `twrit`, `catasto` and `tetch` programs on a `PATH` the test
 //! controls, so no real tool is needed and every outcome can be produced on
 //! demand. Shared by the tests of the commands that call tools.
 #![allow(dead_code)] // each test file uses some of this, none uses all of it
@@ -29,7 +29,7 @@ impl Sandbox {
     /// standard input for `read-stdin`, fails with a message when `FAKE_FAIL`
     /// lists `name:<first argument>`, and otherwise echoes its arguments.
     pub fn tool(self, name: &str) -> Self {
-        let upper = name.to_uppercase();
+        let upper = name.to_uppercase().replace('-', "_");
         let script = format!(
             "#!/bin/sh\n\
              case \"$1\" in --version)\n\
@@ -48,6 +48,7 @@ impl Sandbox {
 
     pub fn all_tools(self) -> Self {
         self.tool("tomet")
+            .tool("tomet-convert")
             .tool("twrit")
             .tool("catasto")
             .tool("tetch")

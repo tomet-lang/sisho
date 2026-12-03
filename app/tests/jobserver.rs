@@ -65,6 +65,7 @@ fn concurrency_ceiling_holds_for_jobs_flag() {
         fs::create_dir_all(&shared_dir).unwrap();
 
         install_concurrency_tracking_tool(&sandbox.dir, "tomet", &shared_dir);
+        install_concurrency_tracking_tool(&sandbox.dir, "tomet-convert", &shared_dir);
         install_concurrency_tracking_tool(&sandbox.dir, "twrit", &shared_dir);
         install_concurrency_tracking_tool(&sandbox.dir, "catasto", &shared_dir);
         install_concurrency_tracking_tool(&sandbox.dir, "tetch", &shared_dir);
@@ -115,6 +116,7 @@ fn inherited_jobserver_is_honored_and_wins_over_jobs_flag() {
     fs::create_dir_all(&shared_dir).unwrap();
 
     install_concurrency_tracking_tool(&sandbox.dir, "tomet", &shared_dir);
+    install_concurrency_tracking_tool(&sandbox.dir, "tomet-convert", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "twrit", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "catasto", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "tetch", &shared_dir);
@@ -162,6 +164,7 @@ fn passthrough_receives_jobserver_environment() {
     fs::create_dir_all(&shared_dir).unwrap();
 
     install_concurrency_tracking_tool(&sandbox.dir, "tomet", &shared_dir);
+    install_concurrency_tracking_tool(&sandbox.dir, "tomet-convert", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "twrit", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "catasto", &shared_dir);
     install_concurrency_tracking_tool(&sandbox.dir, "tetch", &shared_dir);

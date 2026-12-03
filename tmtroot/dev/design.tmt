@@ -166,6 +166,11 @@ tomet / twrit / tandr を束ねるオーケストラ CLI。Rust でいう cargo�
 - `--advanced`・`--lang`・`--body` は `--to html` のときだけ。ほかの形式に付けると使い方の誤りで、終了コード 2。
 - 描画の糊(パースと準備、各形式への描画)は `sisho-vault` の `render` に 1 か所だけ置き、`export` と `convert` が共有する。`serve` は `convert` の関数を通して使う。
 
+- (2026-12-04 決定) 変換と `export` は tomet から `tomet-convert`(tomet-lang/tomet-convert)へ移った。基準は「tomet 以外の形式を知っているものは tomet に置かない」。tomet の 6 つの変換コマンドと `export` はなくなる。
+  -. `sisho check` は `tomet export --check` の代わりに `tomet-convert --check` を、`sisho fix` は `tomet export` の代わりに `tomet-convert`(文書が `::export` で宣言した出力を書く)を呼ぶ。`tomet-convert` は check と fix に参加するツールで、最低の版は 0.1.0。
+  -. `sisho convert` と `sisho serve` は `tomet-convert --to <形式>` / `--from <形式>` を呼ぶ。形式の名前と、片方向にしか意味のない指定を断ることは、これまでどおり sisho が持つ。
+  -. Nix: `tomet-convert` は starter・toolchain・full と開発シェルに入る。`tomet-lsp` は tomet-lang/editors の flake から取る(tomet から editors へ移ったため)。
+
 ===[ Nix で束ねる(toolchain) ]
 
 (2026-10-18、利用者と決めた。)ほとんどのリポジトリが tomet・twrit・tomet-shelf を flake の入力に取り込み、そのたびに各ツールの開発用の入力まで `flake.lock` に入っていた。基本的に tomet だけを欲しがる人は少ない。そこで、sisho の flake を入口にして、取り込むものを 1 つにする。

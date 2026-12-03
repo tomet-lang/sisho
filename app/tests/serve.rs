@@ -1,8 +1,8 @@
 //! `sisho serve`, started as a real process on a free port, against a fake
-//! `tomet html`.
+//! `tomet-convert --to html`.
 //!
-//! The rendering is `tomet`'s and is tested there. What `sisho` owns is the
-//! server: running `tomet html` for each request, passing the options on,
+//! The rendering is `tomet-convert`'s and is tested there. What `sisho` owns is the
+//! server: running `tomet-convert --to html` for each request, passing the options on,
 //! and turning a failure into a page that says why.
 #![cfg(unix)]
 
@@ -16,13 +16,13 @@ use std::process::{Child, Command, Stdio};
 
 use common::Sandbox;
 
-/// A fake `tomet html FILE [--advanced] [--lang L]` (shell built-ins only: `PATH`
+/// A fake `tomet-convert --to html [--advanced] [--lang L] FILE` (shell built-ins only: `PATH`
 /// holds nothing else): the page is the first line of the file between two tags, in the language asked for, marked when `--advanced` came.
 /// A file that says "unterminated" does not render, as a broken document
 /// does not.
-const TOMET: &str = r#"#!/bin/sh
-[ "$1" = html ] || { echo "not html: $*" >&2; exit 2; }
-shift
+const TOMET_CONVERT: &str = r#"#!/bin/sh
+[ "$1" = --to ] && [ "$2" = html ] || { echo "not --to html: $*" >&2; exit 2; }
+shift 2
 lang=ja; advanced=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,8 +50,8 @@ struct Server {
 impl Server {
     fn start(name: &str, document: &str, extra: &[&str]) -> Self {
         let sandbox = Sandbox::new(&format!("serve-{name}"));
-        let path = sandbox.dir.join("tomet");
-        fs::write(&path, TOMET).unwrap();
+        let path = sandbox.dir.join("tomet-convert");
+        fs::write(&path, TOMET_CONVERT).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
         Self::start_in(sandbox, document, extra)
     }
@@ -144,7 +144,7 @@ fn a_document_that_breaks_is_a_500_with_the_reason_and_recovers_when_fixed() {
     let broken = server.get("/");
     assert!(broken.starts_with("HTTP/1.1 500"), "{broken}");
     assert!(broken.contains("Could not render"), "{broken}");
-    // tomet's own words, escaped for a page.
+    // tomet-convert's own words, escaped for a page.
     assert!(
         broken.contains("error: unterminated, expected ']'"),
         "{broken}"
@@ -158,7 +158,7 @@ fn a_document_that_breaks_is_a_500_with_the_reason_and_recovers_when_fixed() {
 }
 
 #[test]
-fn the_html_options_reach_tomet() {
+fn the_html_options_reach_tomet_convert() {
     let server = Server::start("options", "=[ Hello ]\n", &["--lang", "en", "--advanced"]);
     let page = server.get("/");
     assert!(page.contains("lang=\"en\""), "{page}");
@@ -170,11 +170,14 @@ fn the_html_options_reach_tomet() {
 }
 
 #[test]
-fn without_tomet_the_page_says_so_and_it_is_a_500() {
-    let server = Server::start_in(Sandbox::new("serve-no-tomet"), "=[ Hello ]\n", &[]);
+fn without_tomet_convert_the_page_says_so_and_it_is_a_500() {
+    let server = Server::start_in(Sandbox::new("serve-no-tomet-convert"), "=[ Hello ]\n", &[]);
     let response = server.get("/");
     assert!(response.starts_with("HTTP/1.1 500"), "{response}");
-    assert!(response.contains("tomet is not on PATH"), "{response}");
+    assert!(
+        response.contains("tomet-convert is not on PATH"),
+        "{response}"
+    );
 }
 
 #[test]

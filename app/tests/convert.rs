@@ -1,6 +1,6 @@
-//! `sisho convert`, against a fake `tomet`: which command it runs, with what.
+//! `sisho convert`, against a fake `tomet-convert`: what it is asked, with what.
 //!
-//! The converting is `tomet`'s and is tested there. What `sisho` owns is the
+//! The converting is `tomet-convert`'s and is tested there. What `sisho` owns is the
 //! verb: naming the formats, refusing what means nothing, handing the terminal
 //! over, and taking on the exit code.
 #![cfg(unix)]
@@ -14,23 +14,23 @@ use std::process::{Command, Stdio};
 
 use common::{Sandbox, code, stderr, stdout};
 
-/// Replace the fake `tomet` with a script of the test's own.
+/// Replace the fake `tomet-convert` with a script of the test's own.
 fn tomet_script(sandbox: &Sandbox, body: &str) {
-    let path = sandbox.dir.join("tomet");
+    let path = sandbox.dir.join("tomet-convert");
     fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
     fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
 #[test]
-fn each_target_is_the_tomet_command_that_converts_to_it() {
-    let sandbox = Sandbox::new("convert-targets").tool("tomet");
+fn each_target_is_named_to_tomet_convert() {
+    let sandbox = Sandbox::new("convert-targets").tool("tomet-convert");
     for (format, command) in [
-        ("md", "to-md"),
-        ("commonmark", "to-md"),
-        ("MD", "to-md"),
-        ("html", "html"),
-        ("typst", "to-typst"),
-        ("pandoc", "to-pandoc"),
+        ("md", "--to md"),
+        ("commonmark", "--to md"),
+        ("MD", "--to md"),
+        ("html", "--to html"),
+        ("typst", "--to typst"),
+        ("pandoc", "--to pandoc"),
     ] {
         let output = sandbox.sisho(&["convert", "doc.tmt", "--to", format], "");
         assert_eq!(code(&output), 0, "{format}: {}", stderr(&output));
@@ -39,12 +39,12 @@ fn each_target_is_the_tomet_command_that_converts_to_it() {
 }
 
 #[test]
-fn each_source_is_the_tomet_command_that_converts_from_it() {
-    let sandbox = Sandbox::new("convert-sources").tool("tomet");
+fn each_source_is_named_to_tomet_convert() {
+    let sandbox = Sandbox::new("convert-sources").tool("tomet-convert");
     for (format, command) in [
-        ("md", "from-md"),
-        ("commonmark", "from-md"),
-        ("pandoc", "from-pandoc"),
+        ("md", "--from md"),
+        ("commonmark", "--from md"),
+        ("pandoc", "--from pandoc"),
     ] {
         let output = sandbox.sisho(&["convert", "in", "--from", format], "");
         assert_eq!(code(&output), 0, "{format}: {}", stderr(&output));
@@ -53,24 +53,24 @@ fn each_source_is_the_tomet_command_that_converts_from_it() {
 }
 
 #[test]
-fn where_the_result_goes_is_left_to_tomet() {
-    let sandbox = Sandbox::new("convert-destination").tool("tomet");
+fn where_the_result_goes_is_left_to_tomet_convert() {
+    let sandbox = Sandbox::new("convert-destination").tool("tomet-convert");
     let cases: &[(&[&str], &str)] = &[
         (
             &["doc.tmt", "--to", "md", "-o", "out"],
-            "to-md --out out doc.tmt",
+            "--to md --out out doc.tmt",
         ),
         (
             &["src", "--to", "typst", "--in-place", "--dry-run"],
-            "to-typst --in-place --dry-run src",
+            "--to typst --in-place --dry-run src",
         ),
         (
             &["src", "--from", "md", "-i", "--remove-original"],
-            "from-md --in-place --remove-original src",
+            "--from md --in-place --remove-original src",
         ),
         (
             &["src", "--from", "md", "--out", "o", "--remove-original"],
-            "from-md --out o --remove-original src",
+            "--from md --out o --remove-original src",
         ),
     ];
     for (args, expected) in cases {
@@ -84,7 +84,7 @@ fn where_the_result_goes_is_left_to_tomet() {
 
 #[test]
 fn html_takes_its_options() {
-    let sandbox = Sandbox::new("convert-html").tool("tomet");
+    let sandbox = Sandbox::new("convert-html").tool("tomet-convert");
     let output = sandbox.sisho(
         &[
             "convert",
@@ -100,23 +100,23 @@ fn html_takes_its_options() {
     );
     assert_eq!(
         stdout(&output),
-        "args: html --advanced --body --lang en doc.tmt\n"
+        "args: --to html --advanced --body --lang en doc.tmt\n"
     );
 }
 
 #[test]
 fn a_file_that_starts_with_a_dash_is_a_file() {
-    let sandbox = Sandbox::new("convert-dash").tool("tomet");
+    let sandbox = Sandbox::new("convert-dash").tool("tomet-convert");
     let output = sandbox.sisho(&["convert", "--to", "md", "--", "-x.tmt"], "");
-    assert_eq!(stdout(&output), "args: to-md -- -x.tmt\n");
+    assert_eq!(stdout(&output), "args: --to md -- -x.tmt\n");
 }
 
 /// `pandoc -t json x.docx | sisho convert - --from pandoc | ...`: the pipes are
-/// `tomet`'s own, not read and written again by `sisho`.
+/// `tomet-convert`'s own, not read and written again by `sisho`.
 #[test]
-fn standard_input_and_output_are_tomets_own() {
+fn standard_input_and_output_are_tomet_converts_own() {
     let sandbox = Sandbox::new("convert-stdin");
-    tomet_script(&sandbox, "read line; echo \"$1 read: $line\"");
+    tomet_script(&sandbox, "read line; echo \"$1 $2 read: $line\"");
     let mut child = Command::new(env!("CARGO_BIN_EXE_sisho"))
         .args(["convert", "-", "--from", "pandoc"])
         .env_clear()
@@ -129,16 +129,16 @@ fn standard_input_and_output_are_tomets_own() {
     let output = child.wait_with_output().unwrap();
 
     assert_eq!(code(&output), 0);
-    assert_eq!(stdout(&output), "from-pandoc read: hello\n");
+    assert_eq!(stdout(&output), "--from pandoc read: hello\n");
 }
 
 #[test]
-fn what_tomet_says_and_the_code_it_exits_with_are_sishos() {
-    let sandbox = Sandbox::new("convert-failure").tool("tomet");
-    let output = sandbox.sisho(&["convert", "doc.tmt", "--to", "md"], "tomet:to-md");
+fn what_tomet_convert_says_and_the_code_it_exits_with_are_sishos() {
+    let sandbox = Sandbox::new("convert-failure").tool("tomet-convert");
+    let output = sandbox.sisho(&["convert", "doc.tmt", "--to", "md"], "tomet-convert:--to");
     assert_eq!(code(&output), 1);
     assert!(
-        stderr(&output).contains("boom from tomet to-md doc.tmt"),
+        stderr(&output).contains("boom from tomet-convert --to md doc.tmt"),
         "{}",
         stderr(&output)
     );
@@ -149,18 +149,18 @@ fn what_tomet_says_and_the_code_it_exits_with_are_sishos() {
 }
 
 #[test]
-fn a_tomet_that_is_not_installed_is_said_so() {
-    let sandbox = Sandbox::new("convert-no-tomet");
+fn a_tomet_convert_that_is_not_installed_is_said_so() {
+    let sandbox = Sandbox::new("convert-no-tomet-convert");
     let output = sandbox.sisho(&["convert", "doc.tmt", "--to", "md"], "");
     assert_eq!(code(&output), 127);
     assert!(
-        stderr(&output).contains("tomet is not on PATH"),
+        stderr(&output).contains("tomet-convert is not on PATH"),
         "{}",
         stderr(&output)
     );
 }
 
-/// Refused before `tomet` is started: with no `tomet` on `PATH`, a command that
+/// Refused before `tomet-convert` is started: with no `tomet-convert` on `PATH`, a command that
 /// had been started would exit 127.
 #[test]
 fn a_command_line_that_means_nothing_is_a_usage_error() {

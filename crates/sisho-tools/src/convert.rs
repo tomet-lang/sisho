@@ -66,25 +66,26 @@ pub enum Direction {
 }
 
 impl Direction {
-    /// The `tomet` command that converts this way.
-    pub fn tomet_command(self) -> &'static str {
+    /// The `tomet-convert` option and format that convert this way:
+    /// `--to md`, `--from pandoc`, ...
+    pub fn convert_args(self) -> [&'static str; 2] {
         match self {
-            Direction::To(Target::CommonMark) => "to-md",
-            Direction::To(Target::Html) => "html",
-            Direction::To(Target::Typst) => "to-typst",
-            Direction::To(Target::Pandoc) => "to-pandoc",
-            Direction::From(Source::CommonMark) => "from-md",
-            Direction::From(Source::Pandoc) => "from-pandoc",
+            Direction::To(Target::CommonMark) => ["--to", "md"],
+            Direction::To(Target::Html) => ["--to", "html"],
+            Direction::To(Target::Typst) => ["--to", "typst"],
+            Direction::To(Target::Pandoc) => ["--to", "pandoc"],
+            Direction::From(Source::CommonMark) => ["--from", "md"],
+            Direction::From(Source::Pandoc) => ["--from", "pandoc"],
         }
     }
 }
 
-/// One conversion, as `tomet` is asked to do it: what to convert, which way,
-/// and where the result goes.
+/// One conversion, as `tomet-convert` is asked to do it: what to convert, which
+/// way, and where the result goes.
 ///
-/// `tomet` does the work. It reads a file, a directory or standard input (`-`)
-/// and writes to standard output, to `out`, or next to the source; `sisho`
-/// holds the one verb over its six commands and leaves the rest to it.
+/// `tomet-convert` does the work. It reads a file, a directory or standard input
+/// (`-`) and writes to standard output, to `out`, or next to the source; `sisho`
+/// names the formats and leaves the rest to it.
 #[derive(Debug, Clone)]
 pub struct Conversion<'a> {
     /// A file, a directory, or `-` for standard input.
@@ -122,10 +123,13 @@ impl<'a> Conversion<'a> {
         }
     }
 
-    /// `tomet <command> [options] <path>`.
+    /// `tomet-convert --to <format> [options] <path>` (or `--from <format>`).
     pub fn step(&self) -> Step {
-        let command = self.direction.tomet_command();
-        let mut step = Step::new(format!("tomet {command}"), Tool::Tomet.name()).arg(command);
+        let [option, format] = self.direction.convert_args();
+        let name = format!("{} {option} {format}", Tool::Convert.name());
+        let mut step = Step::new(name, Tool::Convert.name())
+            .arg(option)
+            .arg(format);
         if let Some(out) = self.out {
             step = step.arg("--out").arg(out);
         }

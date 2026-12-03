@@ -18,6 +18,8 @@ flake-parts.lib.mkFlake { inherit inputs; } {
       system = pkgs.stdenv.hostPlatform.system;
       craneLib = inputs.crane.mkLib pkgs;
       tometPkgs = inputs.tomet.packages.${system};
+      convertPkgs = inputs.tomet-convert.packages.${system};
+      editorsPkgs = inputs.editors.packages.${system};
       twritPkgs = inputs.twrit.packages.${system};
       shelfPkgs = inputs.tomet-shelf.packages.${system};
       boardPkgs = inputs.sisho-board.packages.${system};
@@ -55,7 +57,9 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         ];
 
         # The tools, as their own flakes build them.
-        inherit (tometPkgs) tomet tomet-lsp;
+        inherit (tometPkgs) tomet;
+        inherit (convertPkgs) tomet-convert;
+        inherit (editorsPkgs) tomet-lsp;
         inherit (twritPkgs) twrit;
         inherit (shelfPkgs) tomet-shelf;
         inherit (catastoPkgs) catasto;
@@ -69,6 +73,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         # Minimal starter bundle for newcomers and PKM beginners.
         starter = combine [
           tomet
+          tomet-convert
           tomet-lsp
           sisho
           sisho-board
@@ -78,6 +83,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         # Ecosystem toolchain for Tomet repositories (core CLI, LSP, shelf, and audit).
         toolchain = combine [
           tomet
+          tomet-convert
           tomet-lsp
           tomet-shelf
           twrit
@@ -91,6 +97,7 @@ flake-parts.lib.mkFlake { inherit inputs; } {
         # Full ecosystem bundle (`starter` + `toolchain`).
         full = combine [
           tomet
+          tomet-convert
           tomet-lsp
           twrit
           catasto
@@ -111,7 +118,9 @@ flake-parts.lib.mkFlake { inherit inputs; } {
       devShells.default = pkgs.callPackage ./dev.nix {
         inherit inputs;
         fenix = inputs.fenix.packages.${system};
-        inherit (tometPkgs) tomet tomet-lsp;
+        inherit (tometPkgs) tomet;
+        inherit (convertPkgs) tomet-convert;
+        inherit (editorsPkgs) tomet-lsp;
         inherit (twritPkgs) twrit;
         inherit (catastoPkgs) catasto;
         inherit (tetchPkgs) tetch;

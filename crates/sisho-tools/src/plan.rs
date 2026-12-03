@@ -5,7 +5,11 @@ use sisho_run::Step;
 use crate::tool::Tool;
 
 fn step(tool: Tool, args: &[&str], path: &Path) -> Step {
-    let name = format!("{} {}", tool.name(), args.join(" "));
+    let name = [tool.name()]
+        .into_iter()
+        .chain(args.iter().copied())
+        .collect::<Vec<_>>()
+        .join(" ");
     Step::new(name, tool.name()).args(args).arg(path)
 }
 
@@ -33,7 +37,7 @@ pub fn check_steps(path: &Path) -> Vec<Step> {
     vec![
         step(Tool::Tomet, &["check"], path),
         step(Tool::Tomet, &["format", "--check"], path),
-        step(Tool::Tomet, &["export", "--check"], path),
+        step(Tool::Convert, &["--check"], path),
         step(Tool::Twrit, &["check"], path),
         step(Tool::Catasto, &["check"], path),
         step(Tool::Tetch, &["check"], path),
@@ -58,7 +62,7 @@ pub fn check_steps(path: &Path) -> Vec<Step> {
 pub fn fix_steps(path: &Path) -> Vec<Step> {
     vec![
         step(Tool::Twrit, &["check", "--fix"], path),
-        step(Tool::Tomet, &["export"], path),
+        step(Tool::Convert, &[], path),
         step(Tool::Tomet, &["format", "-i"], path),
     ]
 }

@@ -7,7 +7,7 @@
 Layer 1: `sisho serve`.
 
 One document, as HTML, over HTTP on 127.0.0.1, rendered again on every
-request: edit the file and reload the page. The rendering is `tomet html`,
+request: edit the file and reload the page. The rendering is `tomet-convert --to html`,
 run for each request, so what you see is what `sisho convert --to html`
 writes.
 
@@ -26,7 +26,7 @@ What to serve, and how to render it.
 
 The document as HTML, as it is on disk now.
 
-`Err` says why it could not be shown, in `tomet`'s own words.
+`Err` says why it could not be shown, in `tomet-convert`'s own words.
 
 ===[fn router]
 

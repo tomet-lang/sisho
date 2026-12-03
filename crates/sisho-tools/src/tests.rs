@@ -17,7 +17,7 @@ fn check_runs_these_commands_in_this_order() {
         [
             "tomet check vault",
             "tomet format --check vault",
-            "tomet export --check vault",
+            "tomet-convert --check vault",
             "twrit check vault",
             "catasto check vault",
             "tetch check vault",
@@ -31,7 +31,7 @@ fn fix_generates_before_the_export_and_formats_after_it() {
         lines(&fix_steps(Path::new("vault"))),
         [
             "twrit check --fix vault",
-            "tomet export vault",
+            "tomet-convert vault",
             "tomet format -i vault",
         ]
     );
@@ -83,7 +83,7 @@ fn step_names_say_what_the_step_does() {
         [
             "tomet check",
             "tomet format --check",
-            "tomet export --check",
+            "tomet-convert --check",
             "twrit check",
             "catasto check",
             "tetch check",
@@ -251,19 +251,19 @@ mod conversions {
     }
 
     #[test]
-    fn each_way_is_the_tomet_command_that_converts_that_way() {
+    fn each_way_is_named_to_tomet_convert() {
         let path = Path::new("doc");
         for (direction, command) in [
-            (Direction::To(Target::CommonMark), "to-md"),
-            (Direction::To(Target::Html), "html"),
-            (Direction::To(Target::Typst), "to-typst"),
-            (Direction::To(Target::Pandoc), "to-pandoc"),
-            (Direction::From(Source::CommonMark), "from-md"),
-            (Direction::From(Source::Pandoc), "from-pandoc"),
+            (Direction::To(Target::CommonMark), "--to md"),
+            (Direction::To(Target::Html), "--to html"),
+            (Direction::To(Target::Typst), "--to typst"),
+            (Direction::To(Target::Pandoc), "--to pandoc"),
+            (Direction::From(Source::CommonMark), "--from md"),
+            (Direction::From(Source::Pandoc), "--from pandoc"),
         ] {
             let conversion = Conversion::new(path, direction);
-            assert_eq!(line(&conversion), format!("tomet {command} doc"));
-            assert_eq!(conversion.step().name(), format!("tomet {command}"));
+            assert_eq!(line(&conversion), format!("tomet-convert {command} doc"));
+            assert_eq!(conversion.step().name(), format!("tomet-convert {command}"));
         }
     }
 
@@ -275,13 +275,16 @@ mod conversions {
         conversion.remove_original = true;
         assert_eq!(
             line(&conversion),
-            "tomet from-md --out out --remove-original src"
+            "tomet-convert --from md --out out --remove-original src"
         );
 
         let mut conversion = Conversion::new(Path::new("src"), Direction::To(Target::Typst));
         conversion.in_place = true;
         conversion.dry_run = true;
-        assert_eq!(line(&conversion), "tomet to-typst --in-place --dry-run src");
+        assert_eq!(
+            line(&conversion),
+            "tomet-convert --to typst --in-place --dry-run src"
+        );
     }
 
     #[test]
@@ -292,21 +295,21 @@ mod conversions {
         conversion.body = true;
         assert_eq!(
             line(&conversion),
-            "tomet html --advanced --body --lang en doc.tmt"
+            "tomet-convert --to html --advanced --body --lang en doc.tmt"
         );
     }
 
     #[test]
     fn standard_input_is_a_path_as_it_is() {
         let conversion = Conversion::new(Path::new("-"), Direction::From(Source::Pandoc));
-        assert_eq!(line(&conversion), "tomet from-pandoc -");
+        assert_eq!(line(&conversion), "tomet-convert --from pandoc -");
     }
 
-    /// A file called `-x.tmt` is a file, not an option of `tomet`.
+    /// A file called `-x.tmt` is a file, not an option of `tomet-convert`.
     #[test]
     fn a_path_that_starts_with_a_dash_is_not_taken_for_an_option() {
         let conversion = Conversion::new(Path::new("-x.tmt"), Direction::To(Target::Html));
-        assert_eq!(line(&conversion), "tomet html -- -x.tmt");
+        assert_eq!(line(&conversion), "tomet-convert --to html -- -x.tmt");
     }
 
     #[test]

@@ -13,7 +13,7 @@ fn fix_runs_in_the_fixed_order_and_keeps_going_after_a_failure() {
     let text = stdout(&sandbox.sisho(&["fix"], ""));
     // Regenerate, then export what was regenerated, then format the result.
     let generate = text.find("✓ twrit check --fix").expect(&text);
-    let export = text.find("✓ tomet export ").expect(&text);
+    let export = text.find("✓ tomet-convert").expect(&text);
     let format = text.find("✓ tomet format -i").expect(&text);
     assert!(generate < export && export < format, "{text}");
     assert!(text.contains("all 3 steps passed"), "{text}");
@@ -22,7 +22,7 @@ fn fix_runs_in_the_fixed_order_and_keeps_going_after_a_failure() {
     let text = stdout(&output);
     assert_eq!(code(&output), 1, "{text}");
     assert!(text.contains("✗ twrit check --fix"), "{text}");
-    assert!(text.contains("✓ tomet export"), "{text}");
+    assert!(text.contains("✓ tomet-convert"), "{text}");
     assert!(text.contains("✓ tomet format -i"), "{text}");
 }
 
@@ -33,7 +33,7 @@ fn fix_has_a_json_form_too() {
     let json: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(json["ok"], true);
     assert_eq!(json["steps"][0]["name"], "twrit check --fix");
-    assert_eq!(json["steps"][1]["name"], "tomet export");
+    assert_eq!(json["steps"][1]["name"], "tomet-convert");
     assert_eq!(json["steps"][2]["name"], "tomet format -i");
 }
 
@@ -82,7 +82,10 @@ fn fix_writes_nothing_with_a_tool_older_than_sisho_works_with() {
     assert!(text.contains("nothing was changed"), "{text}");
     // None of the steps that write was run.
     assert!(!text.contains("twrit check --fix"), "{text}");
-    assert!(!text.contains("tomet export"), "{text}");
+    assert!(
+        !text.contains("✓ tomet-convert") && !text.contains("✗ tomet-convert"),
+        "{text}"
+    );
     assert!(!text.contains("tomet format -i"), "{text}");
 }
 
