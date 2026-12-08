@@ -21,12 +21,12 @@ sisho-run   = { path = "crates/sisho-run" }
 sisho-sdk   = { path = "crates/sisho-sdk" }
 sisho-serve = { path = "crates/sisho-serve" }
 sisho-tools = { path = "crates/sisho-tools" }
-sisho-style = { git = "https://github.com/tomet-lang/sisho-ui.git", features = ["clap"] }
+sisho-style = { git = "https://github.com/tomet-lang/sisho-ui.git", tag = "v0.1.1", features = ["clap"] }
 #--- Tomet ---
-tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-spec        = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-spec        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 #---
 jobserver-gate = { git = "https://github.com/tomet-lang/jobserver-gate.git" }
 repo-dirs      = { git = "https://github.com/tomet-lang/repo-dirs.git" }
