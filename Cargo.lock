@@ -545,7 +545,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sisho-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -566,14 +566,14 @@ dependencies = [
 
 [[package]]
 name = "sisho-run"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jobserver",
 ]
 
 [[package]]
 name = "sisho-sdk"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jobserver-gate",
  "repo-dirs",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-serve"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -603,7 +603,7 @@ dependencies = [
 
 [[package]]
 name = "sisho-tools"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sisho-run",
 ]

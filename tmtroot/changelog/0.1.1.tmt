@@ -1,0 +1,108 @@
+::kind(changelog)
+
+::id(changelog-0-1-1)
+
+::export(type: commonmark, path: docs/changelog/0.1.1.md)
+
+::meta(
+  lang: en
+)
+
+@comment[Generated from tmtroot/changelog/0.1.1.tmt. Edit that, then `tomet export .`.]
+
+=[ 0.1.1 ]
+
+Released on 2026-12-08.
+
+==[ Features ]
+
+- @strong[tomet]: follow tomet v0.6.0 and pin ecosystem tool tags
+- call tomet-convert for exports and conversions
+- @strong[sdk]: support both .config/sisho/<word>.<ext> and .config/sisho-<word>.<ext>
+- @strong[sdk]: integrate repo-dirs for repository-level .config/sisho paths
+- @strong[nix]: add sisho-release to toolchain and devShell
+- @strong[cli]: adopt sisho-style and remove crates/sisho-tui
+- @strong[sisho-tui]: add ConfirmModal and wrap_key_hints for horizontal wrapped actions
+- @strong[tui,sdk]: add tab horizontal scrolling and tool-switcher protocol
+- @strong[tools]: integrate tetch into sisho check, pass-through, and Nix toolchain
+- @strong[extension]: prompt to allow untrusted extensions on interactive TTY
+- @strong[nix]: add sisho-history to full bundle and devShell
+- @strong[tui]: add shared sisho-tui chrome and theme crate
+- @strong[nix]: add sisho-audit, starter/full bundles, and update lock/schemas to 0.1.0
+- @strong[cli]: add extension trust gatekeeper and directory passing contract
+- @strong[tools]: run catasto check beside tomet and twrit
+- @strong[spec]: add sisho spec cli command and rust-api-docs rule
+- @strong[cli]: add verbose mode to sisho --list for extension metadata
+- @strong[sdk]: delegate concurrency gate to jobserver-gate crate
+- @strong[sdk]: introduce sisho-sdk for extension metadata and concurrency protocols
+- @strong[counter]: open broken link files in resolved editor on Enter or e
+- @strong[counter]: stream check progress and enable pane navigation with scrolling
+- @strong[counter]: instant launch with async background checks and fixed integrity height
+- @strong[counter]: interactive operating dashboard with Board and Counter
+- @strong[cli]: list installed extensions with sisho --list
+- @strong[cli]: remove sisho tui, now the extension sisho-desk
+- @strong[nix]: package sisho-desk and bundle it in toolchain
+- @strong[cli]: run sisho-<word> extensions on PATH as sisho <word>
+- @strong[cli]: coordinate child and in-process concurrency with jobserver
+- @strong[cli]: pass \`sisho shelf` through to tomet-shelf
+- @strong[nix]: bring tomet, twrit and tomet-shelf with a toolchain bundle
+- @strong[cli]: require tomet and twrit 0.2.0 or newer
+- @strong[cli]: add tui
+- @strong[cli]: add serve
+- @strong[cli]: add convert
+- @strong[cli]: move the vault commands out of tomet
+- @strong[cli]: add check, fix and tool pass-through
+
+==[ Performance ]
+
+- @strong[cli]: configure release profile and mimalloc
+
+==[ Other ]
+
+- format workspace
+- @strong[nix]: update sisho-release to 0ba2a45a
+- @strong[nix]: update tomet, tomet-shelf, and sisho-release inputs
+- @strong[nix,docs]: update sisho-desk/sisho-history flake inputs and regenerate API docs
+- @strong[nix]: update sisho-board flake input
+- @strong[nix]: update sisho-board, sisho-desk, sisho-audit, and sisho-history flake inputs
+- @strong[nix]: update sisho-board flake input
+- @strong[nix]: update sisho-board and sisho-desk flake inputs
+- @strong[schema]: flatten tmtroot/schema directory and sync catasto@1.0.0.blueprint.ctmt
+- extract sisho-board to standalone extension and bundle in toolchain
+- @strong[deps]: follow tomet 115afe91, sync commonfiles, and update flake.lock
+- @strong[nix]: include toolchain in ci package for Cachix
+- update flake.lock, Cargo.lock, catasto, and follow tomet b87a2c62
+- @strong[nix]: take the twrit follow-up and regenerate the API docs it prints differently
+- @strong[nix]: update tomet-shelf input to the tomet main follow-up
+- follow tomet main (File, declarations, vault.config.tmt)
+- add update-tools recipe and update tool flake inputs
+- take the common files through catasto, and the Nix CI from commonfiles
+- @strong[deps]: take the catasto with init, add, remove, upstream and list
+- take a shared file through sisho catasto
+- leave check-links to tomet
+- regenerate the API documentation of sisho-tools
+- @strong[deps]: take tomet 0.5 and twrit 0.4
+- @strong[deps]: take sisho-desk 79a2025d, with its catasto input cut
+- @strong[deps]: take cotomet and name the manifest catasto.ctmt
+- collapse the nested ifs clippy flags and format shelf.toml
+- @strong[design]: drop the lock node counts
+- run rustfmt
+- leave conversion to tomet
+- @strong[deps]: take tomet 0.4
+- @strong[deps]: take tomet 0.3 and the ::name declarations
+- update tool inputs in flake.lock and Cargo.lock, clean task files
+- @strong[sdk]: re-export jobserver-gate as jobserver directly from lib.rs
+- @strong[flake]: update tool inputs
+- @strong[design]: record nix bundling results and plan sisho-desk extraction
+- @strong[cli]: find rm and sleep through the PATH of the test process
+- @strong[just]: run docs and docs-check through sisho
+- @strong[nix]: update the tomet and twrit pins
+- @strong[design]: record the jobserver in the design memo
+- @strong[github]: build sisho and push to cachix
+- @strong[nix]: update the tool pins to the revisions that take sisho
+- @strong[nix]: also cut sisho from the inputs of the tools
+- follow the rename of tomet-book to tomet-shelf
+- the specs of check-links, serve and tui move here from tomet
+- @strong[cli]: leave export to tomet; one file per command
+- @strong[cli]: leave new and refactor to tomet
+- scaffold the sisho workspace

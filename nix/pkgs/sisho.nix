@@ -8,7 +8,7 @@ let
     inherit src;
 
     pname = "sisho";
-    version = "0.1.0";
+    version = "0.1.1";
   };
 
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;
