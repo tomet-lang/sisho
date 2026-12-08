@@ -1,0 +1,12 @@
+::kind(shelf)
+
+book {
+  title: "sisho docs"
+  lang:  en
+  dest:  dist
+}
+
+build {
+  base:  "/sisho"
+  kinds: ("*", "!config", "!index", "!blueprint", "!vocabulary")
+}
