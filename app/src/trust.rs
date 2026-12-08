@@ -1,4 +1,4 @@
-//! Machine-local extension trust database (`$XDG_DATA_HOME/sisho/trust.json`).
+//! Machine-local extension trust database (`trust.json` in `sisho`'s data directory, see [`default_trust_path`]).
 //!
 //! `sisho` is the sole owner and gatekeeper of extension execution trust.
 //! Every discovered `sisho-<word>` executable on `PATH` is keyed by its
@@ -52,7 +52,7 @@ impl fmt::Display for TrustState {
     }
 }
 
-/// Persistent extension trust database stored at `$XDG_DATA_HOME/sisho/trust.json`.
+/// Persistent extension trust database, stored at [`default_trust_path`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TrustConfig {
     /// Schema version of the trust file (currently `1`).
@@ -82,31 +82,15 @@ pub fn canonicalize_path(path: &Path) -> PathBuf {
 ///
 /// Precedence:
 /// 1. `SISHO_TRUST_FILE` if set and non-empty.
-/// 2. `$XDG_DATA_HOME/sisho/trust.json` if `XDG_DATA_HOME` is set and non-empty.
-/// 3. `$HOME/.local/share/sisho/trust.json` if `HOME` is set and non-empty.
+/// 2. `trust.json` in `sisho`'s own data directory ([`sisho_sdk::sisho_data_dir`]): under
+///    `$XDG_DATA_HOME`, else `%LOCALAPPDATA%` on Windows and `$HOME/.local/share` elsewhere.
 pub fn default_trust_path() -> Option<PathBuf> {
     if let Some(override_path) = env::var_os("SISHO_TRUST_FILE")
         && !override_path.is_empty()
     {
         return Some(PathBuf::from(override_path));
     }
-    if let Some(xdg) = env::var_os("XDG_DATA_HOME")
-        && !xdg.is_empty()
-    {
-        return Some(PathBuf::from(xdg).join("sisho").join("trust.json"));
-    }
-    if let Some(home) = env::var_os("HOME")
-        && !home.is_empty()
-    {
-        return Some(
-            PathBuf::from(home)
-                .join(".local")
-                .join("share")
-                .join("sisho")
-                .join("trust.json"),
-        );
-    }
-    None
+    Some(sisho_sdk::sisho_data_dir()?.join("trust.json"))
 }
 
 impl TrustConfig {
@@ -137,7 +121,10 @@ impl TrustConfig {
     /// Save the trust configuration to the default path.
     pub fn save(&self) -> Result<PathBuf> {
         let path = default_trust_path().ok_or_else(|| {
-            anyhow!("cannot determine trust database path (neither SISHO_TRUST_FILE, XDG_DATA_HOME, nor HOME is set)")
+            let home = if cfg!(windows) { "LOCALAPPDATA" } else { "HOME" };
+            anyhow!(
+                "cannot determine trust database path (none of SISHO_TRUST_FILE, XDG_DATA_HOME, or {home} is set)"
+            )
         })?;
         self.save_to(&path)?;
         Ok(path)

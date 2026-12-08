@@ -14,7 +14,8 @@ pub mod switcher;
 
 pub use dirs::{
     CONFIG_DIR_ENV, DATA_DIR_ENV, config_dir, data_dir, repo_config_file, repo_config_locator,
-    repo_sisho_dir, resolve_config_dir_with, resolve_data_dir_with,
+    repo_sisho_dir, resolve_config_dir_with, resolve_data_dir_with, resolve_sisho_data_dir_with,
+    sisho_data_dir,
 };
 pub use info::{CURRENT_SCHEMA_VERSION, Capabilities, EXTENSION_INFO_FLAG, ExtensionInfo};
 pub use switcher::{

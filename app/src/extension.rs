@@ -1,7 +1,8 @@
 //! Extensions: discovery, validation, trust management, listing and running.
 //!
-//! An extension is a standalone executable on `PATH` named `sisho-<word>`,
-//! invoked as `sisho <word> ...`. `sisho --list` prints all installed extensions.
+//! An extension is a standalone executable on `PATH` named `sisho-<word>`
+//! (`sisho-<word>.exe` on Windows), invoked as `sisho <word> ...`. `sisho --list`
+//! prints all installed extensions.
 
 use std::collections::HashMap;
 use std::env;
@@ -25,6 +26,21 @@ pub fn is_valid_word(word: &str) -> bool {
         && word
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+/// The extension word of the program file `file_name`: `sisho-<word>` with this platform's
+/// executable suffix (`.exe` on Windows, none elsewhere), which is the name `sisho <word>`
+/// would start. Any other file is not an extension.
+pub fn extension_word(file_name: &str) -> Option<&str> {
+    word_of_program(file_name, env::consts::EXE_SUFFIX)
+}
+
+fn word_of_program<'a>(file_name: &'a str, exe_suffix: &str) -> Option<&'a str> {
+    let stem = file_name.strip_prefix("sisho-")?;
+    // Windows file names are case-insensitive, so `.EXE` is the same file kind as `.exe`.
+    let split = stem.len().checked_sub(exe_suffix.len())?;
+    let (word, suffix) = (stem.get(..split)?, stem.get(split..)?);
+    (suffix.eq_ignore_ascii_case(exe_suffix) && is_valid_word(word)).then_some(word)
 }
 
 /// An extension program found on `PATH`.
@@ -304,11 +320,7 @@ fn resolve_target(
         || target.starts_with('.');
     if looks_like_path {
         let path = Path::new(target);
-        let file_name = path.file_name()?.to_str()?;
-        let word = file_name.strip_prefix("sisho-")?;
-        if !is_valid_word(word) {
-            return None;
-        }
+        let word = extension_word(path.file_name()?.to_str()?)?;
         let canonical = canonicalize_path(path);
         if is_executable(path)
             || (state == TrustState::Untrusted && config.binaries.contains_key(&canonical))
@@ -385,12 +397,9 @@ pub fn scan_in_with_trust(
             let Some(name_str) = file_name.to_str() else {
                 continue;
             };
-            let Some(word) = name_str.strip_prefix("sisho-") else {
+            let Some(word) = extension_word(name_str) else {
                 continue;
             };
-            if !is_valid_word(word) {
-                continue;
-            }
             let path = entry.path();
             if !is_executable(&path) {
                 continue;
@@ -453,10 +462,9 @@ fn is_executable(path: &Path) -> bool {
 
 /// Compute `SISHO_CONFIG_DIR` and `SISHO_DATA_DIR` environment variable pairs for `word`.
 ///
-/// Resolves `$XDG_CONFIG_HOME/sisho/<word>` (fallback `$HOME/.config/sisho/<word>`) and
-/// `$XDG_DATA_HOME/sisho/<word>` (fallback `$HOME/.local/share/sisho/<word>`), ignoring any
-/// inherited `SISHO_CONFIG_DIR` or `SISHO_DATA_DIR` from a parent process so an outer
-/// extension's directory never leaks into another extension.
+/// Resolves the extension's directories as [`sisho_sdk::config_dir`] and
+/// [`sisho_sdk::data_dir`] do, ignoring any inherited `SISHO_CONFIG_DIR` or `SISHO_DATA_DIR`
+/// from a parent process so an outer extension's directory never leaks into another extension.
 pub fn extension_dir_envs(word: &str) -> Vec<(&'static str, PathBuf)> {
     extension_dir_envs_with(word, |key| env::var_os(key))
 }
@@ -532,6 +540,22 @@ pub fn query_info(word: &str, path: &Path) -> Option<sisho_sdk::ExtensionInfo> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_extension_program_is_named_for_its_platform() {
+        // Unix: no suffix, so a file name with one is not an extension.
+        assert_eq!(word_of_program("sisho-desk", ""), Some("desk"));
+        assert_eq!(word_of_program("sisho-desk.exe", ""), None);
+        // Windows: `.exe` only, in any case.
+        assert_eq!(word_of_program("sisho-desk.exe", ".exe"), Some("desk"));
+        assert_eq!(word_of_program("sisho-desk.EXE", ".exe"), Some("desk"));
+        assert_eq!(word_of_program("sisho-desk", ".exe"), None);
+        assert_eq!(word_of_program("sisho-desk.pdb", ".exe"), None);
+        assert_eq!(word_of_program("sisho-desk.cmd", ".exe"), None);
+        assert_eq!(word_of_program("sisho-.exe", ".exe"), None);
+        assert_eq!(word_of_program("sisho-Desk.exe", ".exe"), None);
+        assert_eq!(word_of_program("desk.exe", ".exe"), None);
+    }
 
     #[test]
     fn valid_extension_words_only_contain_allowed_characters() {

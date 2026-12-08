@@ -62,8 +62,11 @@ pub fn tool(words: &[OsString]) -> Result<ExitCode> {
             return Ok(ExitCode::from(CANNOT_EXEC));
         }
 
-        let extension = format!("sisho-{word}");
-        let mut step = Step::new(word, &extension).args(args);
+        // Start the program found on `PATH`, whose canonical path is the one trusted, by its
+        // path: by name, Windows would look in `sisho`'s own directory and the system
+        // directories before `PATH`.
+        let extension = entry.path.display().to_string();
+        let mut step = Step::new(word, &entry.path).args(args);
         for (key, val) in extension_dir_envs(word) {
             step = step.env(key, val);
         }

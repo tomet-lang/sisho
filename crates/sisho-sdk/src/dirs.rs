@@ -16,34 +16,47 @@ use std::path::PathBuf;
 
 use repo_dirs::{ConfigLocator, NamespaceDirs, RepoDirs};
 
-/// Environment variable set by `sisho` pointing to the extension's configuration directory
-/// (`$XDG_CONFIG_HOME/sisho/<word>` or `$HOME/.config/sisho/<word>`).
+/// Environment variable set by `sisho` pointing to the extension's configuration directory,
+/// `<config base>/sisho/<word>` (see [`config_dir`]).
 pub const CONFIG_DIR_ENV: &str = "SISHO_CONFIG_DIR";
 
-/// Environment variable set by `sisho` pointing to the extension's data directory
-/// (`$XDG_DATA_HOME/sisho/<word>` or `$HOME/.local/share/sisho/<word>`).
+/// Environment variable set by `sisho` pointing to the extension's data directory,
+/// `<data base>/sisho/<word>` (see [`data_dir`]).
 pub const DATA_DIR_ENV: &str = "SISHO_DATA_DIR";
 
 /// Resolve the configuration directory for the extension named `word`.
 ///
-/// Precedence:
-/// 1. `SISHO_CONFIG_DIR` if set and non-empty.
-/// 2. `$XDG_CONFIG_HOME/sisho/<word>` if `XDG_CONFIG_HOME` is set and non-empty.
-/// 3. `$HOME/.config/sisho/<word>` if `HOME` is set and non-empty.
-/// 4. `None` otherwise.
+/// `SISHO_CONFIG_DIR` if set and non-empty, otherwise `<config base>/sisho/<word>`. The config
+/// base is `$XDG_CONFIG_HOME` if set and non-empty; otherwise `%APPDATA%` on Windows, and
+/// `$HOME/.config` elsewhere. `None` when none of these is set.
 pub fn config_dir(word: &str) -> Option<PathBuf> {
     resolve_config_dir_with(word, |key| env::var_os(key))
 }
 
 /// Resolve the data directory for the extension named `word`.
 ///
-/// Precedence:
-/// 1. `SISHO_DATA_DIR` if set and non-empty.
-/// 2. `$XDG_DATA_HOME/sisho/<word>` if `XDG_DATA_HOME` is set and non-empty.
-/// 3. `$HOME/.local/share/sisho/<word>` if `HOME` is set and non-empty.
-/// 4. `None` otherwise.
+/// `SISHO_DATA_DIR` if set and non-empty, otherwise `<data base>/sisho/<word>`. The data base is
+/// `$XDG_DATA_HOME` if set and non-empty; otherwise `%LOCALAPPDATA%` on Windows, and
+/// `$HOME/.local/share` elsewhere. `None` when none of these is set.
+///
+/// Data stays on this machine (`%LOCALAPPDATA%`, not the roaming `%APPDATA%`): it is about this
+/// machine's files, such as `sisho`'s record of which programs are trusted.
 pub fn data_dir(word: &str) -> Option<PathBuf> {
     resolve_data_dir_with(word, |key| env::var_os(key))
+}
+
+/// `sisho`'s own data directory, `<data base>/sisho` (the base as for [`data_dir`]), where it
+/// keeps its record of trusted extensions.
+pub fn sisho_data_dir() -> Option<PathBuf> {
+    resolve_sisho_data_dir_with(|key| env::var_os(key))
+}
+
+/// Resolve [`sisho_data_dir`] using a custom environment lookup function.
+pub fn resolve_sisho_data_dir_with<F>(lookup: F) -> Option<PathBuf>
+where
+    F: Fn(&str) -> Option<OsString>,
+{
+    Some(user_base(Base::Data, cfg!(windows), lookup)?.join("sisho"))
 }
 
 /// Resolve the configuration directory for `word` using a custom environment lookup function.
@@ -51,13 +64,7 @@ pub fn resolve_config_dir_with<F>(word: &str, lookup: F) -> Option<PathBuf>
 where
     F: Fn(&str) -> Option<OsString>,
 {
-    resolve_dir_with(
-        word,
-        CONFIG_DIR_ENV,
-        "XDG_CONFIG_HOME",
-        &[".config"],
-        lookup,
-    )
+    resolve_dir_with(word, CONFIG_DIR_ENV, Base::Config, lookup)
 }
 
 /// Resolve the data directory for `word` using a custom environment lookup function.
@@ -65,13 +72,7 @@ pub fn resolve_data_dir_with<F>(word: &str, lookup: F) -> Option<PathBuf>
 where
     F: Fn(&str) -> Option<OsString>,
 {
-    resolve_dir_with(
-        word,
-        DATA_DIR_ENV,
-        "XDG_DATA_HOME",
-        &[".local", "share"],
-        lookup,
-    )
+    resolve_dir_with(word, DATA_DIR_ENV, Base::Data, lookup)
 }
 
 /// Return the repository-level `sisho` namespace directory (`<root>/.config/sisho`).
@@ -108,30 +109,49 @@ fn is_non_empty(value: &OsStr) -> bool {
     }
 }
 
-fn resolve_dir_with<F>(
-    word: &str,
-    override_env: &str,
-    xdg_env: &str,
-    home_subpath: &[&str],
-    lookup: F,
-) -> Option<PathBuf>
+/// The per-user directory that `sisho/` sits in.
+#[derive(Clone, Copy)]
+enum Base {
+    Config,
+    Data,
+}
+
+fn resolve_dir_with<F>(word: &str, override_env: &str, base: Base, lookup: F) -> Option<PathBuf>
 where
     F: Fn(&str) -> Option<OsString>,
 {
     if let Some(dir) = lookup(override_env).filter(|v| is_non_empty(v)) {
         return Some(PathBuf::from(dir));
     }
-    if let Some(xdg) = lookup(xdg_env).filter(|v| is_non_empty(v)) {
-        return Some(PathBuf::from(xdg).join("sisho").join(word));
+    Some(
+        user_base(base, cfg!(windows), lookup)?
+            .join("sisho")
+            .join(word),
+    )
+}
+
+/// The base directory: the XDG variable on every platform, then the platform's own place. On
+/// Windows that is the profile's application data, and `HOME` is not read: shells such as Git
+/// Bash set it, and the directory must not depend on which shell started `sisho`.
+fn user_base<F>(base: Base, windows: bool, lookup: F) -> Option<PathBuf>
+where
+    F: Fn(&str) -> Option<OsString>,
+{
+    let (xdg, windows_var, home_subpath): (&str, &str, &[&str]) = match base {
+        Base::Config => ("XDG_CONFIG_HOME", "APPDATA", &[".config"]),
+        Base::Data => ("XDG_DATA_HOME", "LOCALAPPDATA", &[".local", "share"]),
+    };
+    if let Some(dir) = lookup(xdg).filter(|v| is_non_empty(v)) {
+        return Some(PathBuf::from(dir));
     }
-    if let Some(home) = lookup("HOME").filter(|v| is_non_empty(v)) {
-        let mut path = PathBuf::from(home);
-        for part in home_subpath {
-            path.push(part);
-        }
-        return Some(path.join("sisho").join(word));
+    if windows {
+        return lookup(windows_var)
+            .filter(|v| is_non_empty(v))
+            .map(PathBuf::from);
     }
-    None
+    let mut path = PathBuf::from(lookup("HOME").filter(|v| is_non_empty(v))?);
+    path.extend(home_subpath);
+    Some(path)
 }
 
 #[cfg(test)]
@@ -178,6 +198,50 @@ mod tests {
 
         let with_none = resolve_config_dir_with("board", |_| None);
         assert_eq!(with_none, None);
+    }
+
+    #[test]
+    fn windows_uses_the_profile_application_data_and_not_home() {
+        let env = |k: &str| match k {
+            "APPDATA" => Some(OsString::from(r"C:\Users\a\AppData\Roaming")),
+            "LOCALAPPDATA" => Some(OsString::from(r"C:\Users\a\AppData\Local")),
+            "HOME" => Some(OsString::from("/c/Users/a")),
+            _ => None,
+        };
+        assert_eq!(
+            user_base(Base::Config, true, env),
+            Some(PathBuf::from(r"C:\Users\a\AppData\Roaming"))
+        );
+        assert_eq!(
+            user_base(Base::Data, true, env),
+            Some(PathBuf::from(r"C:\Users\a\AppData\Local"))
+        );
+        // XDG still comes first, as on every platform.
+        let with_xdg = |k: &str| match k {
+            "XDG_DATA_HOME" => Some(OsString::from(r"D:\xdg\data")),
+            other => env(other),
+        };
+        assert_eq!(
+            user_base(Base::Data, true, with_xdg),
+            Some(PathBuf::from(r"D:\xdg\data"))
+        );
+        // With neither, there is no directory, whatever HOME says.
+        let only_home = |k: &str| (k == "HOME").then(|| OsString::from("/c/Users/a"));
+        assert_eq!(user_base(Base::Config, true, only_home), None);
+    }
+
+    #[test]
+    fn sisho_data_dir_is_the_data_base_with_sisho() {
+        let env = |k: &str| (k == "HOME").then(|| OsString::from("/home/alice"));
+        assert_eq!(
+            user_base(Base::Data, false, env).map(|base| base.join("sisho")),
+            Some(PathBuf::from("/home/alice/.local/share/sisho"))
+        );
+        let xdg = |k: &str| (k == "XDG_DATA_HOME").then(|| OsString::from("/xdg/data"));
+        assert_eq!(
+            resolve_sisho_data_dir_with(xdg),
+            Some(PathBuf::from("/xdg/data/sisho"))
+        );
     }
 
     #[test]
