@@ -20,7 +20,7 @@ sisho-tools = { workspace = true }
 tomet-load-config = { workspace = true }
 tomet-spec        = { workspace = true }
 #---
-jobserver-gate = { workspace = true }
+jobserver-pool = { workspace = true }
 #--- Crates.io ---
 anyhow     = { workspace = true }
 clap       = { workspace = true }

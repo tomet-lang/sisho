@@ -30,7 +30,7 @@ tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0
 tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 tomet-spec        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 #---
-jobserver-gate = { git = "https://github.com/tomet-lang/jobserver-gate.git" }
+jobserver-pool = { git = "https://github.com/tomet-lang/jobserver-pool.git" }
 repo-dirs      = { git = "https://github.com/tomet-lang/repo-dirs.git" }
 #--- Crates.io ---
 anyhow = "1"

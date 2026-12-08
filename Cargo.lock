@@ -367,9 +367,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "jobserver-gate"
+name = "jobserver-pool"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/jobserver-gate.git#868035ce8efaef255f6801d8aa858514c49b09fe"
+source = "git+https://github.com/tomet-lang/jobserver-pool.git#8a30797dd8dc5986caffae40a46b98834b599e57"
 dependencies = [
  "jobserver",
 ]
@@ -549,7 +549,7 @@ version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
- "jobserver-gate",
+ "jobserver-pool",
  "mimalloc",
  "serde",
  "serde_json",
@@ -568,14 +568,14 @@ dependencies = [
 name = "sisho-run"
 version = "0.1.1"
 dependencies = [
- "jobserver-gate",
+ "jobserver-pool",
 ]
 
 [[package]]
 name = "sisho-sdk"
 version = "0.1.1"
 dependencies = [
- "jobserver-gate",
+ "jobserver-pool",
  "repo-dirs",
  "serde",
  "serde_json",

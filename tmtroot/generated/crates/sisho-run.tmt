@@ -9,7 +9,7 @@ Layer 0: run external commands and collect what happened.
 This is the only crate allowed to start a process (see the `process-door`
 rule in the workspace `.writ.tmt`). It knows nothing about `tomet`,
 `twrit` or `tandr`; what to run is decided one layer up, in
-`sisho-tools`. It depends on no external crate except `jobserver-gate` and what it needs (see `tools-by-subprocess`).
+`sisho-tools`. It depends on no external crate except `jobserver-pool` and what it needs (see `tools-by-subprocess`).
 
 The pieces:
 
@@ -32,4 +32,4 @@ order the jobs were given, whichever finished first.
 
 passes only if every step passed.
 
-- The process-wide `jobserver_gate` gate, once `sisho` has set it, bounds the concurrency across jobs and child processes.
+- The jobserver budget (`jobserver_pool`), which `sisho` sets up and passes on to every step it starts, bounds the concurrency across jobs and child processes.

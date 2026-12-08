@@ -96,11 +96,8 @@ fn main() -> ExitCode {
 }
 
 fn init_jobserver(jobs: Option<usize>) -> std::io::Result<()> {
-    // SAFETY: `from_env_or_limit` reads and takes ownership of file descriptors specified in
-    // environment variables (such as `CARGO_MAKEFLAGS`). This function is called once,
-    // early in `main` before any other file descriptors are opened or threads are spawned,
-    // ensuring those descriptors are valid and not concurrently reused.
-    let gate = unsafe { jobserver_gate::JobServerGate::from_env_or_limit(jobs)? };
-    let _ = jobserver_gate::init_global(gate);
-    Ok(())
+    // SAFETY: `init_from_env` takes ownership of the file descriptors named in
+    // environment variables (such as `MAKEFLAGS`). It is called once, early in
+    // `main`, before any other file descriptor is opened or any thread is started.
+    unsafe { jobserver_pool::init_from_env(jobs) }
 }

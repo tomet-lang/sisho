@@ -8,7 +8,7 @@ description            = "SDK and protocol definitions for sisho extensions."
 publish                = false
 
 [dependencies]
-jobserver-gate = { workspace = true }
+jobserver-pool = { workspace = true }
 repo-dirs      = { workspace = true }
 serde          = { workspace = true }
 serde_json     = { workspace = true }

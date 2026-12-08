@@ -9,9 +9,10 @@ Layer 0: SDK and protocol definitions for `sisho` extensions.
 An extension is an independent subprocess on `PATH` named `sisho-<word>`.
 This crate provides definitions and utilities for extension developers:
 
-- `dirs`: Standard configuration and data directory resolution (`SISHO_CONFIG_DIR`, `SISHO_DATA_DIR`).
+- `dirs`: User-level (`SISHO_CONFIG_DIR`, `SISHO_DATA_DIR`) and repository-level (`.config/sisho/`) directory and config path resolution.
 - `info`: Metadata disclosure protocol (`--sisho-extension-info`).
-- `jobserver`: GNU Jobserver coordination via \[`jobserver_gate`\].
+- `jobserver_pool`: Running work in parallel within the budget of the GNU make jobserver `sisho` passes on.
+- `repo_dirs`: Repository-level `.config/` discovery and config locator primitives.
 - `switcher`: Tool-switcher handoff protocol (`SISHO_SWITCH_TARGETS`, `SISHO_SWITCH_OUT`).
 
 ==[Module dirs]
@@ -23,6 +24,10 @@ When `sisho` invokes an allowed extension `sisho-<word>`, it sets
 in the child process environment. Extensions can call \[`config_dir`\] and
 \[`data_dir`\] to resolve their isolated directories whether invoked via
 `sisho <word>` or directly as `sisho-<word>`.
+
+For repository-level configuration under `<root>/.config/sisho/`, this module
+also provides \[`repo_sisho_dir`\], \[`repo_config_file`\], and
+\[`repo_config_locator`\] backed by \[`repo_dirs`\].
 
 ===[Functions]
 
@@ -53,6 +58,24 @@ Resolve the configuration directory for `word` using a custom environment lookup
 ====[fn resolve_data_dir_with]
 
 Resolve the data directory for `word` using a custom environment lookup function.
+
+====[fn repo_sisho_dir]
+
+Return the repository-level `sisho` namespace directory (`<root>/.config/sisho`).
+
+====[fn repo_config_file]
+
+Return the repository-level configuration file path `<root>/.config/sisho/<word>.<ext>`.
+
+====[fn repo_config_locator]
+
+Build a \[`ConfigLocator`\] targeting `<root>/.config/sisho/<word>.<ext>` and
+`<root>/.config/sisho-<word>.<ext>`.
+
+The returned locator uses \[`repo_dirs::ConflictPolicy::Deny`\] by default, so
+having both paths present simultaneously returns \[`repo_dirs::ResolveError::Ambiguous`\].
+Callers can also chain `.in_root(...)` for legacy root-level fallbacks and call
+`.resolve()`.
 
 ===[Constants]
 

@@ -52,15 +52,15 @@ the first sign that a layer has started to know what it should not.
   pure: (
     crates:         ("crates/sisho-run", "crates/sisho-tools")
     forbid:         ("std::fs", "std::net")
-    allow-external: ("jobserver-gate", "jobserver", "libc", "getrandom", "cfg-if", "r-efi")
+    allow-external: ("jobserver-pool", "jobserver", "libc", "getrandom", "cfg-if", "r-efi")
   )
 }
 
 `tomet`, `twrit` and `tandr` are called as subprocesses, never linked as
 crates. The two crates that run and describe those calls depend on no
-external crate except what is in the allowlist: `jobserver-gate` and what it
+external crate except what is in the allowlist: `jobserver-pool` and what it
 brings in (`jobserver`, `libc`, `getrandom`, `cfg-if`, `r-efi`). None of it is
-a `tomet-*` crate; a `jobserver-gate` or `jobserver` update may change the list.
+a `tomet-*` crate; a `jobserver-pool` or `jobserver` update may change the list.
 
 Only what `sisho` implements itself -- `sisho spec` in `app` -- uses the
 `tomet` crates, through git dependencies. Conversion and the link check are
