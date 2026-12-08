@@ -7,4 +7,4 @@ description       = "Run external commands and collect their outcomes for sisho.
 publish           = false
 
 [dependencies]
-jobserver = { workspace = true }
+jobserver-gate = { workspace = true }

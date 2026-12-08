@@ -123,7 +123,7 @@ fn inherited_jobserver_is_honored_and_wins_over_jobs_flag() {
     install_concurrency_tracking_tool(&sandbox.dir, "tetch", &shared_dir);
 
     // Limit 2 = 1 token in pipe + 1 implicit token
-    let client = jobserver::Client::new(1).unwrap();
+    let client = jobserver_gate::Client::new(1).unwrap();
     let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_sisho"));
     cmd.args(["-j", "4", "check"]) // -j 4 is ignored; inherited wins
         .current_dir(&sandbox.dir)
@@ -202,7 +202,7 @@ fn inherited_jobserver_does_not_leak_tokens() {
     let sandbox = Sandbox::new("leak").all_tools();
 
     // Client with 1 pipe token
-    let client = jobserver::Client::new(1).unwrap();
+    let client = jobserver_gate::Client::new(1).unwrap();
     let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_sisho"));
     cmd.args(["check"])
         .current_dir(&sandbox.dir)

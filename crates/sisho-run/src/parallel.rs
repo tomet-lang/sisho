@@ -37,7 +37,7 @@ where
             .map(|(index, Job(work))| {
                 let on_complete = &on_complete;
                 scope.spawn(move || {
-                    let _token = match crate::gate::gate() {
+                    let _token = match jobserver_gate::global() {
                         Some(g) => match g.acquire() {
                             Ok(token) => Some(token),
                             Err(err) => {
@@ -72,7 +72,7 @@ where
             .collect()
     });
 
-    if let Some(gate) = crate::gate::gate() {
+    if let Some(gate) = jobserver_gate::global() {
         gate.reclaim_implicit_token();
     }
 

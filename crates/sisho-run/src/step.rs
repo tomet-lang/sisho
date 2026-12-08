@@ -134,7 +134,7 @@ impl Step {
         if let Some(dir) = &self.current_dir {
             command.current_dir(dir);
         }
-        if let Some(gate) = crate::gate::gate() {
+        if let Some(gate) = jobserver_gate::global() {
             gate.configure(&mut command);
         }
         command

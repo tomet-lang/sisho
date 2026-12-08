@@ -19,10 +19,11 @@ sisho-tools = { workspace = true }
 #--- Tomet ---
 tomet-load-config = { workspace = true }
 tomet-spec        = { workspace = true }
+#---
+jobserver-gate = { workspace = true }
 #--- Crates.io ---
 anyhow     = { workspace = true }
 clap       = { workspace = true }
-jobserver  = { workspace = true }
 mimalloc   = { workspace = true }
 serde      = { workspace = true }
 serde_json = { workspace = true }
