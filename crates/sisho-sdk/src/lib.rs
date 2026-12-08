@@ -4,13 +4,11 @@
 //! This crate provides definitions and utilities for extension developers:
 //! - [`dirs`]: User-level (`SISHO_CONFIG_DIR`, `SISHO_DATA_DIR`) and repository-level (`.config/sisho/`) directory and config path resolution.
 //! - [`info`]: Metadata disclosure protocol (`--sisho-extension-info`).
-//! - [`jobserver_pool`]: Running work in parallel within the budget of the GNU make jobserver `sisho` passes on.
 //! - [`repo_dirs`]: Repository-level `.config/` discovery and config locator primitives.
 //! - [`switcher`]: Tool-switcher handoff protocol (`SISHO_SWITCH_TARGETS`, `SISHO_SWITCH_OUT`).
 
 pub mod dirs;
 pub mod info;
-pub use jobserver_pool;
 pub use repo_dirs;
 pub mod switcher;
 

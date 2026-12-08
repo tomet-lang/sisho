@@ -110,7 +110,7 @@ Each tool is built as its own flake builds it, so the binary cache of `tomet` se
 -| @dir(crates/sisho-tools) (`sisho-tools`) -- What `sisho` knows about `tomet`, `twrit`, `catasto`, `tetch` and `tandr`. Layer 1.
 -| @dir(crates/sisho-serve) (`sisho-serve`) -- `serve` (it runs `tomet-convert --to html` for each request), kept apart so the HTTP stack stays out of other builds. Layer 1.
 -| @dir(crates/sisho-run) (`sisho-run`) -- Runs external commands and collects outcomes. The only crate that starts a process. Layer 0.
--| @dir(crates/sisho-sdk) (`sisho-sdk`) -- Extension metadata disclosure (`--sisho-extension-info`) and GNU jobserver helpers for extension developers. Layer 0.
+-| @dir(crates/sisho-sdk) (`sisho-sdk`) -- What is particular to `sisho` for extension developers: metadata disclosure (`--sisho-extension-info`), configuration and data directories, and the tool-switcher handoff. Layer 0.
 
 ==[ Building and Testing ]
 

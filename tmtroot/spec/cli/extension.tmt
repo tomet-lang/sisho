@@ -101,10 +101,10 @@ Because `PATH` may contain untrusted or newly installed `sisho-<word>` binaries,
 ``
 `` ==[ Cooperative Concurrency: GNU Jobserver ]
 ``
-`` When `sisho` invokes an extension, it inherits the process jobserver environment variables and file descriptors (configured via GNU jobserver in `sisho-run`).
+`` When `sisho` invokes an extension, it passes its GNU make jobserver on: the jobserver environment variables and file descriptors are inherited by the extension, which runs on the job slot `sisho` holds for it.
 ``
-`` 1. **Resource sharing**: Extensions performing parallel work (e.g. parallel file searches or conversions) should respect jobserver tokens to avoid oversaturating available CPUs.
-`` 2. **`sisho-sdk`**: An optional, minimal SDK crate (`sisho-sdk`) is provided for Rust extension authors to implement metadata disclosure, participate in the jobserver protocol, and resolve standard configuration and data directories without boilerplate.
+`` 1. **Resource sharing**: Extensions performing parallel work (e.g. parallel file searches or conversions) should respect jobserver tokens to avoid oversaturating available CPUs. A Rust extension can take part with the `jobserver-pool` crate, which `sisho` uses itself.
+`` 2. **`sisho-sdk`**: An optional, minimal SDK crate (`sisho-sdk`) is provided for Rust extension authors to implement what is particular to `sisho` without boilerplate: metadata disclosure, the standard configuration and data directories, and the tool-switcher handoff. The jobserver is the GNU make protocol, not a `sisho` convention, so it is not part of the SDK.
 ``
 `` ==[ Configuration & Data Directories: `SISHO_CONFIG_DIR` and `SISHO_DATA_DIR` ]
 ``
