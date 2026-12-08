@@ -51,7 +51,13 @@ pub fn resolve_config_dir_with<F>(word: &str, lookup: F) -> Option<PathBuf>
 where
     F: Fn(&str) -> Option<OsString>,
 {
-    resolve_dir_with(word, CONFIG_DIR_ENV, "XDG_CONFIG_HOME", &[".config"], lookup)
+    resolve_dir_with(
+        word,
+        CONFIG_DIR_ENV,
+        "XDG_CONFIG_HOME",
+        &[".config"],
+        lookup,
+    )
 }
 
 /// Resolve the data directory for `word` using a custom environment lookup function.

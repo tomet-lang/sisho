@@ -194,7 +194,9 @@ mod tests {
         let path = Path::new("/nix/store/xxx-sisho-desk/bin/sisho-desk");
         assert_eq!(config.state_for_canonical(path), TrustState::Untrusted);
 
-        config.binaries.insert(path.to_path_buf(), TrustState::Allowed);
+        config
+            .binaries
+            .insert(path.to_path_buf(), TrustState::Allowed);
         assert_eq!(config.state_for_canonical(path), TrustState::Allowed);
 
         let json = serde_json::to_string_pretty(&config).unwrap();
@@ -213,7 +215,10 @@ mod tests {
         assert_eq!(config.state_for_canonical(&canonical), TrustState::Denied);
 
         config.set_state(path, TrustState::Untrusted);
-        assert_eq!(config.state_for_canonical(&canonical), TrustState::Untrusted);
+        assert_eq!(
+            config.state_for_canonical(&canonical),
+            TrustState::Untrusted
+        );
         assert!(config.binaries.is_empty());
     }
 }

@@ -92,7 +92,13 @@ pub fn tool(words: &[OsString]) -> Result<ExitCode> {
 fn prompt_allow_extension(word: &str, path: &Path, canonical_path: &Path) -> bool {
     let stdin = io::stdin();
     let stderr = io::stderr();
-    prompt_allow_with_io(word, path, canonical_path, &mut stdin.lock(), &mut stderr.lock())
+    prompt_allow_with_io(
+        word,
+        path,
+        canonical_path,
+        &mut stdin.lock(),
+        &mut stderr.lock(),
+    )
 }
 
 fn prompt_allow_with_io<R: BufRead, W: Write>(

@@ -29,7 +29,11 @@ pub fn fix(args: &RunArgs) -> Result<ExitCode> {
     let color = sisho_style::should_color(Stream::Stdout, ColorChoice::Auto);
     let mut out = io::stdout().lock();
     if !args.json {
-        write!(out, "{}", report::header("fix", &args.path, &versions, color))?;
+        write!(
+            out,
+            "{}",
+            report::header("fix", &args.path, &versions, color)
+        )?;
     }
 
     let mut step_outcomes = Vec::new();

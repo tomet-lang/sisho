@@ -125,10 +125,9 @@ pub fn format_entries_json(
             ExtensionStatus::ShadowedByBuiltin => {
                 ("shadowed_by_builtin", Some("builtin".to_string()))
             }
-            ExtensionStatus::ShadowedByDuplicate(orig) => (
-                "shadowed_by_duplicate",
-                Some(orig.display().to_string()),
-            ),
+            ExtensionStatus::ShadowedByDuplicate(orig) => {
+                ("shadowed_by_duplicate", Some(orig.display().to_string()))
+            }
         };
         let info = if verbose
             && entry.status == ExtensionStatus::Active
@@ -264,11 +263,7 @@ pub fn set_trust(target: &str, state: TrustState) -> ExitCode {
     let result = with_standard_streams(|out, _err| {
         match state {
             TrustState::Allowed => {
-                writeln!(
-                    out,
-                    "Allowed sisho-{word} ({})",
-                    canonical_path.display()
-                )?;
+                writeln!(out, "Allowed sisho-{word} ({})", canonical_path.display())?;
             }
             TrustState::Denied => {
                 writeln!(out, "Denied sisho-{word} ({})", canonical_path.display())?;
@@ -304,8 +299,9 @@ fn resolve_target(
     }
 
     // If `target` contains a path separator or refers directly to an existing file on disk
-    let looks_like_path =
-        target.contains('/') || target.contains(std::path::MAIN_SEPARATOR) || target.starts_with('.');
+    let looks_like_path = target.contains('/')
+        || target.contains(std::path::MAIN_SEPARATOR)
+        || target.starts_with('.');
     if looks_like_path {
         let path = Path::new(target);
         let file_name = path.file_name()?.to_str()?;
@@ -576,10 +572,7 @@ mod tests {
         assert_eq!(
             envs,
             vec![
-                (
-                    "SISHO_CONFIG_DIR",
-                    PathBuf::from("/xdg/config/sisho/echo")
-                ),
+                ("SISHO_CONFIG_DIR", PathBuf::from("/xdg/config/sisho/echo")),
                 ("SISHO_DATA_DIR", PathBuf::from("/xdg/data/sisho/echo")),
             ]
         );
