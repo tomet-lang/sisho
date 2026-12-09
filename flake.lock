@@ -3662,16 +3662,16 @@
         "twrit": []
       },
       "locked": {
-        "lastModified": 1796698254,
-        "narHash": "sha256-KS4VcwMUXcX67kdK7eUb5Z4yjCT38Jyq+0pjHRVqrRI=",
+        "lastModified": 1796742453,
+        "narHash": "sha256-VvDUPm7SlelfQJFrxKwq/W/v5TzyIHpD93DecWFgjbI=",
         "owner": "tomet-lang",
         "repo": "sisho-release",
-        "rev": "5e0fad0489f00494000ea020ef5167747be83a23",
+        "rev": "13a50c9da58368f7e1e096bdc5a1051391859c98",
         "type": "github"
       },
       "original": {
         "owner": "tomet-lang",
-        "ref": "v0.2.0",
+        "ref": "v0.2.1",
         "repo": "sisho-release",
         "type": "github"
       }

@@ -88,7 +88,7 @@
       inputs.sisho.follows = "";
     };
     sisho-release = {
-      url = "github:tomet-lang/sisho-release/v0.2.0";
+      url = "github:tomet-lang/sisho-release/v0.2.1";
       inputs.tomet.follows = "";
       inputs.twrit.follows = "";
       inputs.catasto.follows = "";
